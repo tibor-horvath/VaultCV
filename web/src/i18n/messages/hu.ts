@@ -78,6 +78,7 @@ export const huMessages: Partial<MessageCatalog> = {
   clearStoredAccess: 'Tárolt hozzáférés törlése',
   skipToContent: 'Ugrás a tartalomra',
   footerRights: 'Minden jog fenntartva.',
+  cookieNoticeChip: 'Nincs követés',
   cookieNoticeSummary: 'Csak szükséges süti · Nincs követés',
   cookieNoticeDetail:
     'Egyetlen szigorúan szükséges süti, a {cookie}, tartja aktívan a hozzáférést az önéletrajz feloldása után. Analitikai, hirdetési vagy követő sütiket nem használunk.',
