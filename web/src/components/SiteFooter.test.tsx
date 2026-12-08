@@ -71,10 +71,13 @@ describe('SiteFooter', () => {
     expect(render({ type: 'html', html: '<b>light</b>', htmlDark: '<i>dark</i>' }, 'dark').innerHTML).toContain('<i>dark</i>')
   })
 
-  it('collapses the cookie notice into a chip that expands to the full text', () => {
-    const el = render(undefined)
-    const chip = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('cookieNoticeSummary'))!
-    const detail = document.getElementById(chip.getAttribute('aria-controls')!)!
+  function cookieChip(el: HTMLElement) {
+    const chip = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('cookieNoticeChip'))!
+    return { chip, detail: document.getElementById(chip.getAttribute('aria-controls')!)! }
+  }
+
+  it('collapses the cookie notice into a chip that opens the full text', () => {
+    const { chip, detail } = cookieChip(render(undefined))
     expect(chip.getAttribute('aria-expanded')).toBe('false')
     expect(detail.hidden).toBe(true)
     expect(detail.querySelector('code')?.textContent).toBe('cv_session')
@@ -82,6 +85,41 @@ describe('SiteFooter', () => {
     act(() => chip.click())
     expect(chip.getAttribute('aria-expanded')).toBe('true')
     expect(detail.hidden).toBe(false)
-    expect(detail.textContent).toBe('One cookie, cv_session, only.')
+    expect(detail.textContent).toBe('cookieNoticeSummaryOne cookie, cv_session, only.')
+  })
+
+  it('closes the cookie notice on Escape, returning focus to the chip', () => {
+    const { chip, detail } = cookieChip(render(undefined))
+    act(() => chip.click())
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    })
+    expect(detail.hidden).toBe(true)
+    expect(document.activeElement).toBe(chip)
+  })
+
+  it('closes the cookie notice on a click outside it, but not inside it', () => {
+    const { chip, detail } = cookieChip(render(undefined))
+    act(() => chip.click())
+    act(() => {
+      detail.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    })
+    expect(detail.hidden).toBe(false)
+    act(() => {
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    })
+    expect(detail.hidden).toBe(true)
+  })
+
+  it('shows the version beside the source link and labels the icon-only LinkedIn link', () => {
+    const el = render(undefined)
+    expect(el.querySelector('a[aria-label="LinkedIn"]')).not.toBeNull()
+    expect(el.textContent).toMatch(/v\d+\.\d+\.\d+/)
+  })
+
+  it('leaves the brandmark slot empty, so the divider hides, when the html sanitizes to nothing', () => {
+    const el = render({ type: 'html', html: '<script>alert(1)</script>' })
+    const slot = el.querySelector('footer p')!.previousElementSibling!
+    expect(slot.childElementCount).toBe(0)
   })
 })

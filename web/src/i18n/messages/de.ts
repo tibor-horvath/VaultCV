@@ -78,6 +78,7 @@ export const deMessages: Partial<MessageCatalog> = {
   clearStoredAccess: 'Gespeicherten Zugriff löschen',
   skipToContent: 'Zum Inhalt springen',
   footerRights: 'Alle Rechte vorbehalten.',
+  cookieNoticeChip: 'Kein Tracking',
   cookieNoticeSummary: 'Nur notwendiges Cookie · Kein Tracking',
   cookieNoticeDetail:
     'Ein einziges technisch notwendiges Cookie, {cookie}, hält Ihren Zugriff nach dem Entsperren des Lebenslaufs aktiv. Es werden keine Analyse-, Werbe- oder Tracking-Cookies verwendet.',

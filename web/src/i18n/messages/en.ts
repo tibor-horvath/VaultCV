@@ -76,6 +76,7 @@ export const enMessages = {
   clearStoredAccess: 'Clear stored access',
   skipToContent: 'Skip to content',
   footerRights: 'All rights reserved.',
+  cookieNoticeChip: 'No tracking',
   cookieNoticeSummary: 'Essential cookie only · No tracking',
   cookieNoticeDetail:
     'One strictly necessary cookie, {cookie}, keeps your access active after you unlock the CV. No analytics, advertising or tracking cookies are used.',
