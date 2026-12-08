@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/tibor-horvath/VaultCV/compare/v1.13.0...v1.14.0) (2026-12-08)
+
+
+### Features
+
+* **auth:** implement rate limiting for authentication attempts ([54f98c0](https://github.com/tibor-horvath/VaultCV/commit/54f98c042fb3d84f3e599165f014d4786cace532))
+
 ## [1.13.0](https://github.com/tibor-horvath/VaultCV/compare/v1.12.0...v1.13.0) (2026-12-08)
 
 
