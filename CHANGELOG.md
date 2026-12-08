@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.12.0](https://github.com/tibor-horvath/VaultCV/compare/v1.11.0...v1.12.0) (2026-11-25)
+
+
+### Features
+
+* implement access card for public CV with session handling and localization ([#89](https://github.com/tibor-horvath/VaultCV/issues/89)) ([bb01563](https://github.com/tibor-horvath/VaultCV/commit/bb01563cf5d1b5f1841b24b1ef45bf0526da6f04))
+
+## [1.11.0](https://github.com/tibor-horvath/VaultCV/compare/v1.10.0...v1.11.0) (2026-10-02)
+
+
+### Features
+
+* add configurable favicon and footer brandmark ([#82](https://github.com/tibor-horvath/VaultCV/issues/82)) ([4f8256a](https://github.com/tibor-horvath/VaultCV/commit/4f8256ac788fca6031d9b9f6d9cdbdc3741f3bd9))
+
+## [1.10.0](https://github.com/tibor-horvath/VaultCV/compare/v1.9.0...v1.10.0) (2026-10-02)
+
+
+### Features
+
+* add Modern PDF layout with a preview-based style chooser ([ae9bc2b](https://github.com/tibor-horvath/VaultCV/commit/ae9bc2b0192fb4ba60de6ebee24d89449871f2cd))
+
+## [1.9.0](https://github.com/tibor-horvath/VaultCV/compare/v1.8.0...v1.9.0) (2026-10-02)
+
+
+### Features
+
+* implement CI workflows using ci-toolkit and add PR title validation ([62bec67](https://github.com/tibor-horvath/VaultCV/commit/62bec672ffb70bf21198f88a4921d3fbbf0ee09e))
+
 ## [1.8.0](https://github.com/tibor-horvath/VaultCV/compare/v1.7.0...v1.8.0) (2026-10-02)
 
 

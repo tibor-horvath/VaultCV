@@ -38,7 +38,7 @@ Suggested order if you are setting up from scratch: [How it works](docs/how-it-w
 
 ## Developer quickstart
 
-Node.js **20.19+** is required locally (Node.js 22 is recommended and used in CI).
+Node.js **20.19+** is required locally (Node.js 24 is recommended; CI reads `.nvmrc`, and `api/.nvmrc` pins the API to Node.js 22 to match Azure).
 
 ```bash
 npm run setup
@@ -68,6 +68,8 @@ The site footer (and the generated PDF footer) can be customized via public Vite
 - `VITE_BRAND_COPYRIGHT_NAME`
 
 For local dev, set these in `web/.env.local` (gitignored). For Azure Static Web Apps, set them as application settings / environment variables for the Static Web App.
+
+The browser tab icon and a footer brandmark (an image or an HTML badge) are set at runtime from the admin branding page — see [docs/admin.md](docs/admin.md#branding).
 
 ## Acknowledgments
 

@@ -94,7 +94,10 @@ describe('AppShell route width behavior', () => {
 
   it('shows the branded app version in the footer', () => {
     renderShell('/')
-    expect(document.body.textContent).toContain(getBrand().displayName)
+    const brand = getBrand()
+    const footer = document.querySelector('footer')!
+    expect(footer.textContent).toContain(brand.name)
+    expect(footer.textContent).toContain(`v${brand.version}`)
   })
 
   it('uses compact width for admin share and footer', () => {
