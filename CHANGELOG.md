@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/tibor-horvath/VaultCV/compare/v1.12.0...v1.13.0) (2026-12-08)
+
+
+### Features
+
+* redesign site footer as a single bar ([#96](https://github.com/tibor-horvath/VaultCV/issues/96)) ([737a4a5](https://github.com/tibor-horvath/VaultCV/commit/737a4a5523399df022dbdb9db72195a630b1ff5a))
+
 ## [1.12.0](https://github.com/tibor-horvath/VaultCV/compare/v1.11.0...v1.12.0) (2026-11-25)
 
 
