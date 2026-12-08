@@ -15,11 +15,11 @@ function getClient() {
   return client
 }
 
-export async function fetchCv(token: string, locale: Locale): Promise<ApiResult<LocalizedCvData>> {
-  return getClient().fetchCv(token, locale)
+export async function fetchCv(locale: Locale): Promise<ApiResult<LocalizedCvData>> {
+  return getClient().fetchCv(locale)
 }
 
-export async function exchangeAccessCode(code: string): Promise<ApiResult<{ accessToken: string }>> {
+export async function exchangeAccessCode(code: string): Promise<ApiResult<{ expiresAt?: string }>> {
   return getClient().exchangeAccessCode(code)
 }
 

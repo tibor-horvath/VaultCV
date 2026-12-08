@@ -68,6 +68,7 @@ export const enMessages = {
   invalidJsonResponse: 'Invalid JSON response.',
   invalidTokenFormat: 'Invalid share ID format.',
   unauthorized: 'Unauthorized.',
+  rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
   serverNotConfigured: 'Server is not configured.',
   serverTokenInvalid: 'Server signing key is not configured.',
   cvDataNotConfigured: 'CV data is not configured.',

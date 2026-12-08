@@ -21,7 +21,8 @@ import { Section } from '../components/cv/Section'
 import { SessionStatusBadge } from '../components/cv/SessionStatusBadge'
 import { SkillsChips } from '../components/cv/SkillsChips'
 import { GroupedCredentials } from '../components/cv/GroupedCredentials'
-import { exchangeAccessCode, fetchCv, type ApiErrorCode } from '../lib/api'
+import { exchangeAccessCode, fetchCv } from '../lib/api'
+import { mapApiErrorToMessage } from '../hooks/useCvRouteState'
 import { fetchPublicCvProfile } from '../lib/publicProfile'
 import type { CvData } from '../types/cv'
 import { useDocumentFavicon } from '../lib/favicon'
@@ -55,19 +56,6 @@ type CvRouteState =
   | { kind: 'loading' }
   | { kind: 'error'; messageKey: MessageKey; details?: string; status?: number }
   | { kind: 'ready'; cv: CvData; sessionExpiresAt?: string }
-
-function mapApiErrorToMessage(code: ApiErrorCode): MessageKey {
-  if (code === 'network_error') return 'networkError'
-  if (code === 'invalid_json_response') return 'invalidJsonResponse'
-  if (code === 'invalid_cv_payload') return 'invalidCvPayload'
-  if (code === 'invalid_token_format') return 'invalidTokenFormat'
-  if (code === 'unauthorized') return 'unauthorized'
-  if (code === 'server_not_configured') return 'serverNotConfigured'
-  if (code === 'server_token_invalid') return 'serverTokenInvalid'
-  if (code === 'cv_data_not_configured') return 'cvDataNotConfigured'
-  if (code === 'cv_data_invalid_json') return 'cvDataInvalidJson'
-  return 'requestFailed'
-}
 
 function usePublicName(locale: string) {
   const [publicName, setPublicName] = useState(() => {
@@ -112,7 +100,6 @@ function useCvState(accessCode: string, locale: string) {
       // (and potential redirect bounce near session boundaries).
       if (!accessCode && stateRef.current.kind === 'ready') return
       setState({ kind: 'loading' })
-      let tokenForFetch = ''
       if (accessCode) {
         const exchangeRes = await exchangeAccessCode(accessCode)
         if (cancelled) return
@@ -130,10 +117,9 @@ function useCvState(accessCode: string, locale: string) {
           })
           return
         }
-        tokenForFetch = exchangeRes.data.accessToken
       }
 
-      const res = await fetchCv(tokenForFetch, locale)
+      const res = await fetchCv(locale)
       if (cancelled) return
 
       if (!res.ok) {

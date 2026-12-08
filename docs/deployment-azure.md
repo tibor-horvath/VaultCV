@@ -118,6 +118,8 @@ In the Azure Portal, open your Static Web App → **Settings** → **Environment
 |---|---|
 | `CV_SESSION_SIGNING_KEY` | Required signing secret for short-lived session tokens. Use a strong random value.
 | `CV_SESSION_TTL_SECONDS` | Optional session token lifetime in seconds. Default: `3600` (1 hour). Allowed range: `60` to `86400`. |
+| `CV_AUTH_MAX_FAILURES` | Optional. Failed `/api/auth` attempts allowed per client IP within the window before it answers `429`. Default: `10`. Allowed range: `1` to `10000`. See [security.md](security.md#brute-force-protection). |
+| `CV_AUTH_FAILURE_WINDOW_SECONDS` | Optional. Length of that window in seconds. Default: `900` (15 minutes). Allowed range: `10` to `86400`. |
 | `CV_PROFILE_SLUG` | Required slug used in blob filenames (for example `john-doe`). This is the **primary** identifier for your profile across the public site and the admin editor. |
 | `CV_PROFILE_STORAGE_CONNECTION_STRING` | Required Azure Storage connection string (or use `AZURE_STORAGE_CONNECTION_STRING`). |
 | `CV_PROFILE_CONTAINER` | Required container name that holds your profile JSON blobs. |

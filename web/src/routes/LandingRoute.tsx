@@ -134,7 +134,7 @@ export function LandingRoute() {
       setSessionProbePending(true)
     })
     async function checkExistingSession() {
-      const cvRes = await fetchCv('', locale)
+      const cvRes = await fetchCv(locale)
       if (cancelled) return
       if (cvRes.ok) {
         openCv()

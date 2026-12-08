@@ -17,6 +17,7 @@ export function mapApiErrorToMessage(code: ApiErrorCode): MessageKey {
   if (code === 'invalid_cv_payload') return 'invalidCvPayload'
   if (code === 'invalid_token_format') return 'invalidTokenFormat'
   if (code === 'unauthorized') return 'unauthorized'
+  if (code === 'rate_limited') return 'rateLimited'
   if (code === 'server_not_configured') return 'serverNotConfigured'
   if (code === 'server_token_invalid') return 'serverTokenInvalid'
   if (code === 'cv_data_not_configured') return 'cvDataNotConfigured'
@@ -37,7 +38,6 @@ export function useCvRouteState(accessCode: string, locale: string) {
     async function run() {
       if (!accessCode && stateRef.current.kind === 'ready') return
       setState({ kind: 'loading' })
-      let tokenForFetch = ''
       if (accessCode) {
         const exchangeRes = await exchangeAccessCode(accessCode)
         if (cancelled) return
@@ -50,10 +50,9 @@ export function useCvRouteState(accessCode: string, locale: string) {
           })
           return
         }
-        tokenForFetch = exchangeRes.data.accessToken
       }
 
-      const res = await fetchCv(tokenForFetch, locale)
+      const res = await fetchCv(locale)
       if (cancelled) return
 
       if (!res.ok) {

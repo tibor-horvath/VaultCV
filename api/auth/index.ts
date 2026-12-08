@@ -1,7 +1,9 @@
 import crypto from 'node:crypto'
+import { checkAuthRateLimit, getClientKey, recordAuthFailure } from '../lib/authRateLimit'
 import { markShareLinkViewed, validateShareLink } from '../lib/shareLinksTable'
 
 type Context = {
+  log?: { warn?: (...args: unknown[]) => void }
   res?: {
     status: number
     headers?: Record<string, string>
@@ -11,6 +13,7 @@ type Context = {
 
 type HttpRequest = {
   body?: unknown
+  headers?: Record<string, string | undefined>
 }
 
 const SESSION_COOKIE_NAME = 'cv_session'
@@ -78,7 +81,7 @@ function issueSessionToken(expSecondsFromNow: number, shareId: string) {
   const exp = Math.floor(Date.now() / 1000) + expSecondsFromNow
   const encodedPayload = toBase64Url(JSON.stringify({ exp, shareId }))
   const signature = toBase64Url(crypto.createHmac('sha256', signingSecret).update(encodedPayload).digest())
-  return `${encodedPayload}.${signature}`
+  return { token: `${encodedPayload}.${signature}`, exp }
 }
 
 function buildSessionCookie(token: string, maxAgeSeconds: number) {
@@ -89,6 +92,7 @@ export default async function (context: Context, req: HttpRequest) {
   const payload = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null
   const shareId = (typeof payload?.shareId === 'string' ? payload.shareId : typeof payload?.share === 'string' ? payload.share : '').trim()
   const signingSecret = getSigningSecret()
+  const clientKey = getClientKey(req.headers)
 
   if (!signingSecret) {
     const response = jsonResponse(500, { error: 'Server is not configured.' })
@@ -97,7 +101,17 @@ export default async function (context: Context, req: HttpRequest) {
     return
   }
 
+  const rateLimit = checkAuthRateLimit(clientKey)
+  if (rateLimit.limited) {
+    const response = jsonResponse(429, { error: 'Too many attempts.' })
+    response.headers['retry-after'] = String(rateLimit.retryAfterSeconds)
+    attachDebugHeaders(response, signingSecret)
+    context.res = response
+    return
+  }
+
   if (!shareId) {
+    recordAuthFailure(clientKey)
     const response = jsonResponse(400, { error: 'Missing share id.' })
     attachDebugHeaders(response, signingSecret)
     context.res = response
@@ -105,6 +119,7 @@ export default async function (context: Context, req: HttpRequest) {
   }
 
   if (!isShareId(shareId)) {
+    recordAuthFailure(clientKey)
     const response = jsonResponse(400, { error: 'Invalid share id format.' })
     attachDebugHeaders(response, signingSecret)
     context.res = response
@@ -113,19 +128,27 @@ export default async function (context: Context, req: HttpRequest) {
 
   const validation = await validateShareLink(shareId)
   if (!validation.ok) {
+    recordAuthFailure(clientKey)
     const response = jsonResponse(401, { error: 'Unauthorized' })
     attachDebugHeaders(response, signingSecret)
     context.res = response
     return
   }
-  await markShareLinkViewed(shareId)
+
+  // View tracking is bookkeeping: a storage hiccup here must not stop a valid link from unlocking.
+  try {
+    await markShareLinkViewed(shareId)
+  } catch (err) {
+    context.log?.warn?.('Failed to record share link view', err instanceof Error ? err.message : err)
+  }
 
   const ttlSeconds = getSessionTtlSeconds()
-  const sessionToken = issueSessionToken(ttlSeconds, shareId)
-  const response = jsonResponse(200, { accessToken: sessionToken })
+  const session = issueSessionToken(ttlSeconds, shareId)
+  // The token travels only in the HttpOnly cookie, never in the body, so page scripts cannot read it.
+  const response = jsonResponse(200, { ok: true, expiresAtEpoch: session.exp })
   response.headers = {
     ...(response.headers ?? {}),
-    'set-cookie': buildSessionCookie(sessionToken, ttlSeconds),
+    'set-cookie': buildSessionCookie(session.token, ttlSeconds),
   }
   attachDebugHeaders(response, signingSecret)
   context.res = response

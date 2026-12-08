@@ -5,6 +5,7 @@ vi.mock('../lib/shareLinksTable', () => ({
   markShareLinkViewed: vi.fn(async () => undefined),
 }))
 
+import { resetAuthRateLimit } from '../lib/authRateLimit'
 import { markShareLinkViewed, validateShareLink } from '../lib/shareLinksTable'
 import handler from './index'
 
@@ -26,6 +27,7 @@ const VALID_SHARE_ID = 'aaaaaaaaaaaaaaaaaaaaaa'
 afterEach(() => {
   vi.restoreAllMocks()
   resetEnv()
+  resetAuthRateLimit()
 })
 
 describe('/api/auth', () => {
@@ -88,14 +90,26 @@ describe('/api/auth', () => {
     expect(context.res).toMatchObject({ status: 401 })
   })
 
-  it('returns 200 with accessToken on success', async () => {
+  it('returns 200 with the session expiry but no token in the body', async () => {
     process.env.CV_SESSION_SIGNING_KEY = 'secret'
+    const before = Math.floor(Date.now() / 1000)
     const context: { res?: unknown } = {}
     await handler(context, { body: { shareId: VALID_SHARE_ID } })
     expect(context.res).toMatchObject({ status: 200 })
-    const body = (context.res as { body: { accessToken?: string } }).body
-    expect(typeof body.accessToken).toBe('string')
-    expect(body.accessToken!.length).toBeGreaterThan(0)
+    const body = (context.res as { body: Record<string, unknown> }).body
+    expect(body).not.toHaveProperty('accessToken')
+    expect(body.ok).toBe(true)
+    expect(body.expiresAtEpoch).toBeGreaterThanOrEqual(before + 3600)
+  })
+
+  it('still unlocks when recording the view fails', async () => {
+    process.env.CV_SESSION_SIGNING_KEY = 'secret'
+    ;(markShareLinkViewed as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('table down'))
+    const warn = vi.fn()
+    const context: { res?: unknown; log: { warn: typeof warn } } = { log: { warn } }
+    await handler(context, { body: { shareId: VALID_SHARE_ID } })
+    expect(context.res).toMatchObject({ status: 200 })
+    expect(warn).toHaveBeenCalled()
   })
 
   it('calls markShareLinkViewed on success', async () => {
@@ -115,16 +129,6 @@ describe('/api/auth', () => {
     expect(res.headers['set-cookie']).toContain('Secure')
   })
 
-  it('accessToken in response matches the cookie token', async () => {
-    process.env.CV_SESSION_SIGNING_KEY = 'secret'
-    const context: { res?: unknown } = {}
-    await handler(context, { body: { shareId: VALID_SHARE_ID } })
-    const res = context.res as { headers: Record<string, string>; body: { accessToken: string } }
-    const tokenFromBody = res.body.accessToken
-    const cookieHeader = res.headers['set-cookie']
-    expect(cookieHeader).toContain(encodeURIComponent(tokenFromBody))
-  })
-
   it('accepts shareId via legacy "share" field', async () => {
     process.env.CV_SESSION_SIGNING_KEY = 'secret'
     const context: { res?: unknown } = {}
@@ -138,5 +142,50 @@ describe('/api/auth', () => {
     await handler(context, { body: { shareId: VALID_SHARE_ID } })
     const res = context.res as { headers: Record<string, string> }
     expect(res.headers['cache-control']).toBe('no-store')
+  })
+
+  describe('rate limiting', () => {
+    const fromIp = (ip: string) => ({ 'x-forwarded-for': `${ip}:51234` })
+
+    it('returns 429 with retry-after after too many failed attempts from one client', async () => {
+      process.env.CV_SESSION_SIGNING_KEY = 'secret'
+      process.env.CV_AUTH_MAX_FAILURES = '3'
+      ;(validateShareLink as ReturnType<typeof vi.fn>).mockClear()
+      for (let i = 0; i < 3; i++) {
+        const context: { res?: unknown } = {}
+        await handler(context, { body: { shareId: 'bad' }, headers: fromIp('203.0.113.7') })
+        expect(context.res).toMatchObject({ status: 400 })
+      }
+      const context: { res?: unknown } = {}
+      await handler(context, { body: { shareId: VALID_SHARE_ID }, headers: fromIp('203.0.113.7') })
+      expect(context.res).toMatchObject({ status: 429, body: { error: 'Too many attempts.' } })
+      const res = context.res as { headers: Record<string, string> }
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(0)
+      expect(validateShareLink).not.toHaveBeenCalled()
+    })
+
+    it('counts rejected share links as failures', async () => {
+      process.env.CV_SESSION_SIGNING_KEY = 'secret'
+      process.env.CV_AUTH_MAX_FAILURES = '1'
+      ;(validateShareLink as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ ok: false, reason: 'not_found' })
+      await handler({}, { body: { shareId: VALID_SHARE_ID }, headers: fromIp('203.0.113.8') })
+      const context: { res?: unknown } = {}
+      await handler(context, { body: { shareId: VALID_SHARE_ID }, headers: fromIp('203.0.113.8') })
+      expect(context.res).toMatchObject({ status: 429 })
+    })
+
+    it('does not count successful unlocks and keeps clients apart', async () => {
+      process.env.CV_SESSION_SIGNING_KEY = 'secret'
+      process.env.CV_AUTH_MAX_FAILURES = '1'
+      for (let i = 0; i < 3; i++) {
+        const context: { res?: unknown } = {}
+        await handler(context, { body: { shareId: VALID_SHARE_ID }, headers: fromIp('203.0.113.9') })
+        expect(context.res).toMatchObject({ status: 200 })
+      }
+      await handler({}, { body: { shareId: 'bad' }, headers: fromIp('203.0.113.10') })
+      const other: { res?: unknown } = {}
+      await handler(other, { body: { shareId: VALID_SHARE_ID }, headers: fromIp('203.0.113.11') })
+      expect(other.res).toMatchObject({ status: 200 })
+    })
   })
 })

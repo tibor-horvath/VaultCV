@@ -3,7 +3,7 @@ import type { ApiClient, ApiErrorCode, ApiResult } from './apiTypes'
 import { isValidCvPayload, mapServerMessageToCode } from './apiTypes'
 
 export class RealApiClient implements ApiClient {
-  async fetchCv(_token: string, locale: string): Promise<ApiResult<LocalizedCvData>> {
+  async fetchCv(locale: string): Promise<ApiResult<LocalizedCvData>> {
     const url = '/api/cv'
     const headers: Record<string, string> = {
       accept: 'application/json',
@@ -51,7 +51,7 @@ export class RealApiClient implements ApiClient {
     }
   }
 
-  async exchangeAccessCode(code: string): Promise<ApiResult<{ accessToken: string }>> {
+  async exchangeAccessCode(code: string): Promise<ApiResult<{ expiresAt?: string }>> {
     const url = '/api/auth'
     const normalized = code.trim()
     let res: Response
@@ -85,11 +85,13 @@ export class RealApiClient implements ApiClient {
     }
 
     try {
-      const data = (await res.json()) as { accessToken?: unknown }
-      if (typeof data.accessToken !== 'string' || !data.accessToken.trim()) {
+      const data = (await res.json()) as { expiresAtEpoch?: unknown }
+      if (!data || typeof data !== 'object') {
         return { ok: false, status: 500, code: 'invalid_json_response' }
       }
-      return { ok: true, data: { accessToken: data.accessToken } }
+      const exp = typeof data.expiresAtEpoch === 'number' ? data.expiresAtEpoch : NaN
+      const expiresAt = Number.isFinite(exp) && exp > 0 ? new Date(exp * 1000).toISOString() : undefined
+      return { ok: true, data: { expiresAt } }
     } catch {
       return { ok: false, status: 500, code: 'invalid_json_response' }
     }

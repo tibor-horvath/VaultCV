@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | 'invalid_cv_payload'
   | 'invalid_token_format'
   | 'unauthorized'
+  | 'rate_limited'
   | 'server_not_configured'
   | 'server_token_invalid'
   | 'cv_data_not_configured'
@@ -17,8 +18,10 @@ export type ApiResult<T> =
   | { ok: false; status: number; code: ApiErrorCode; details?: string }
 
 export type ApiClient = {
-  fetchCv: (token: string, locale: string) => Promise<ApiResult<LocalizedCvData>>
-  exchangeAccessCode: (code: string) => Promise<ApiResult<{ accessToken: string }>>
+  /** Uses the HttpOnly `cv_session` cookie; the session token is never visible to page scripts. */
+  fetchCv: (locale: string) => Promise<ApiResult<LocalizedCvData>>
+  /** Trades a share id for a session cookie. Resolves with when that session ends, if known. */
+  exchangeAccessCode: (code: string) => Promise<ApiResult<{ expiresAt?: string }>>
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -59,6 +62,7 @@ export function mapServerMessageToCode(message: string): ApiErrorCode | null {
   if (message === 'Invalid token format.') return 'invalid_token_format'
   if (message === 'Invalid share id format.') return 'invalid_token_format'
   if (message === 'Unauthorized') return 'unauthorized'
+  if (message === 'Too many attempts.') return 'rate_limited'
   if (message === 'Server is not configured.') return 'server_not_configured'
   if (message === 'Server token is invalid.') return 'server_token_invalid'
   if (message === 'CV data is not configured.') return 'cv_data_not_configured'

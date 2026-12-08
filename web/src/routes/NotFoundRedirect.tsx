@@ -15,7 +15,7 @@ export function NotFoundRedirect() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      const res = await fetchCv('', locale)
+      const res = await fetchCv(locale)
       if (cancelled) return
       if (res.ok) {
         openCv()

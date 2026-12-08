@@ -116,20 +116,39 @@ export async function validateShareLink(id: string, nowEpoch: number = nowEpochS
   return { ok: true, entity }
 }
 
+const VIEW_UPDATE_MAX_ATTEMPTS = 3
+
+/**
+ * Bumps `viewCount` and `lastViewedAtEpoch`. The update is conditional on the entity's ETag, so two
+ * visitors opening the same link at once cannot overwrite each other's increment; on a conflict
+ * (HTTP 412) it re-reads and tries again, a few times at most.
+ */
 export async function markShareLinkViewed(id: string): Promise<void> {
-  const entity = await getShareLink(id)
-  if (!entity) return
-  const lastViewedAtEpoch = nowEpochSeconds()
-  const viewCount = (entity.viewCount ?? 0) + 1
-  await getClient().updateEntity(
-    {
-      partitionKey: PARTITION_KEY,
-      rowKey: id,
-      lastViewedAtEpoch,
-      viewCount,
-    },
-    'Merge',
-  )
+  const trimmed = (id ?? '').trim()
+  if (!trimmed) return
+  const client = getClient()
+  for (let attempt = 1; attempt <= VIEW_UPDATE_MAX_ATTEMPTS; attempt++) {
+    let current: TableEntityResult<Record<string, unknown>>
+    try {
+      current = (await client.getEntity(PARTITION_KEY, trimmed)) as TableEntityResult<Record<string, unknown>>
+    } catch (e: any) {
+      if (e?.statusCode === 404) return
+      throw e
+    }
+    const viewCount = (current.viewCount != null ? Number(current.viewCount) || 0 : 0) + 1
+    try {
+      await client.updateEntity(
+        { partitionKey: PARTITION_KEY, rowKey: trimmed, lastViewedAtEpoch: nowEpochSeconds(), viewCount },
+        'Merge',
+        { etag: current.etag },
+      )
+      return
+    } catch (e: any) {
+      if (e?.statusCode === 404) return
+      if (e?.statusCode === 412 && attempt < VIEW_UPDATE_MAX_ATTEMPTS) continue
+      throw e
+    }
+  }
 }
 
 export async function revokeShareLink(id: string): Promise<boolean> {

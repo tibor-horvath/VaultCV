@@ -70,6 +70,7 @@ export const huMessages: Partial<MessageCatalog> = {
   invalidJsonResponse: 'Érvénytelen JSON válasz.',
   invalidTokenFormat: 'Érvénytelen megosztó azonosító formátum.',
   unauthorized: 'Nincs jogosultság.',
+  rateLimited: 'Túl sok próbálkozás. Kérjük, várjon néhány percet, majd próbálja újra.',
   serverNotConfigured: 'A szerver nincs konfigurálva.',
   serverTokenInvalid: 'A szerver aláírókulcsa nincs konfigurálva.',
   cvDataNotConfigured: 'Az önéletrajz adatai nincsenek beállítva.',

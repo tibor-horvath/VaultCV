@@ -70,6 +70,7 @@ export const deMessages: Partial<MessageCatalog> = {
   invalidJsonResponse: 'Ungültige JSON-Antwort.',
   invalidTokenFormat: 'Ungültiges Freigabe-ID-Format.',
   unauthorized: 'Nicht autorisiert.',
+  rateLimited: 'Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es erneut.',
   serverNotConfigured: 'Server ist nicht konfiguriert.',
   serverTokenInvalid: 'Signaturschlüssel des Servers ist nicht konfiguriert.',
   cvDataNotConfigured: 'CV-Daten sind nicht konfiguriert.',
