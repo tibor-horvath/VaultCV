@@ -12,14 +12,14 @@
   },
   "dependencies": {
     "@azure/data-tables": "^13.3.2",
-    "@azure/storage-blob": "^12.31.0"
+    "@azure/storage-blob": "^12.34.0"
   },
   "devDependencies": {
-    "@emnapi/core": "^1.9.1",
-    "@emnapi/runtime": "^1.9.1",
-    "@types/node": "^26.6.3",
-    "esbuild": "^0.27.4",
+    "@emnapi/core": "^1.11.3",
+    "@emnapi/runtime": "^1.11.3",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.2"
+    "vitest": "^5.1.2"
   }
 }

@@ -81,14 +81,26 @@ export function buildFontMaps(pdf: Buffer): Map<string, Map<number, string>> {
     const ranges = /beginbfrange([\s\S]*?)endbfrange/g
     let r: RegExpExecArray | null
     while ((r = ranges.exec(stream))) {
-      const triples = r[1]!.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g) ?? []
-      for (const triple of triples) {
-        const [lo, hi, dst] = triple.match(/<([0-9A-Fa-f]+)>/g)!.map((h) => h.slice(1, -1))
-        const start = parseInt(lo!, 16)
-        const end = parseInt(hi!, 16)
-        const base = parseInt(dst!.slice(0, 4), 16)
-        for (let i = start; i <= end && i - start < 512; i++) {
-          map.set(i, String.fromCodePoint(base + (i - start)))
+      /*
+       * Both bfrange forms are valid and pdfkit has used each: `<lo> <hi> <dst>` maps the range
+       * onto consecutive code points; `<lo> <hi> [<d0> <d1> …]` gives each code its own target
+       * (pdfkit >= 0.21, via @react-pdf/renderer 4.9).
+       */
+      const entries = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]*)\])/g
+      let e: RegExpExecArray | null
+      while ((e = entries.exec(r[1]!))) {
+        const start = parseInt(e[1]!, 16)
+        const end = parseInt(e[2]!, 16)
+        if (e[3] !== undefined) {
+          const base = parseInt(e[3].slice(0, 4), 16)
+          for (let i = start; i <= end && i - start < 512; i++) {
+            map.set(i, String.fromCodePoint(base + (i - start)))
+          }
+        } else {
+          const targets = e[4]!.match(/<([0-9A-Fa-f]+)>/g) ?? []
+          targets.forEach((hex, k) => {
+            if (start + k <= end) map.set(start + k, String.fromCodePoint(parseInt(hex.slice(1, 5), 16)))
+          })
         }
       }
     }

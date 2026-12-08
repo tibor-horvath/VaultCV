@@ -88,7 +88,7 @@ Without a usable photo the header prints the candidate's initials in a neutral s
 
 `web/src/App.tsx` therefore lazy-loads `CvPdfRoute`, which imports `PDFViewer` eagerly for the dev preview.
 
-> `pako` is a direct dependency because `@react-pdf/pdfkit`'s browser build imports `pako/lib/zlib/*` without declaring it. It must stay on **v1** — v2 restructured those paths away.
+> Since `@react-pdf/renderer` 4.9 the renderer uses upstream `pdfkit`, whose browser build brings its own zlib (`fflate`). The direct `pako` v1 dependency that the old `@react-pdf/pdfkit` fork needed is gone; don't add it back.
 
 ## Routes
 
