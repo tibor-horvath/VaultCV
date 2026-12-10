@@ -144,34 +144,24 @@ export const m = StyleSheet.create({
   tagText: { fontSize: pt(10.5), lineHeight: 1.4, color: c.accentDeep },
 
   // --- projects -------------------------------------------------------------
-  card: {
-    marginTop: pt(10),
+  /** Projects ledger: hairline rows, a facts column on the left. */
+  ledgerRow: {
+    flexDirection: 'row',
     paddingVertical: pt(14),
-    paddingHorizontal: pt(16),
-    borderWidth: 0.75,
-    borderColor: c.rule,
-    borderRadius: pt(10),
-    backgroundColor: c.surface,
+    borderBottomWidth: 0.75,
+    borderBottomColor: c.rule,
   },
-  cardFirst: { marginTop: 0 },
-  /** Language · license · since, under an open source card's description. */
-  cardMeta: { marginTop: pt(6), fontSize: pt(11.5), lineHeight: 1.5, color: c.muted },
+  ledgerRowFirst: { paddingTop: pt(4) },
+  ledgerFacts: { width: pt(120), marginRight: pt(20), paddingTop: pt(2) },
+  /** A repo's main language or a project's first tag, in the accent. */
+  ledgerFactLead: { fontSize: pt(11.5), fontWeight: 600, lineHeight: 1.45, color: c.accent },
+  ledgerFact: { fontSize: pt(11.5), lineHeight: 1.45, color: c.muted },
+  ledgerBody: { flex: 1 },
+  ledgerLinks: { flexDirection: 'row' },
+  ledgerLink: { marginLeft: pt(12), fontSize: pt(12), fontWeight: 600, lineHeight: 1.5, color: c.accent, textDecoration: 'none' },
   /** "Open source" / "Other projects" inside the Projects section. */
   groupLabel: { marginTop: pt(4), marginBottom: pt(8), fontSize: pt(12.5), fontWeight: 600, lineHeight: 1.4, color: c.muted },
   groupLabelSpaced: { marginTop: pt(16) },
-  cardLinks: { flexDirection: 'row' },
-  cardLink: { marginLeft: pt(12), fontSize: pt(12), fontWeight: 600, lineHeight: 1.5, color: c.accent, textDecoration: 'none' },
-  cardTag: {
-    marginRight: pt(6),
-    marginBottom: pt(4),
-    paddingVertical: pt(2),
-    paddingHorizontal: pt(8),
-    borderWidth: 0.75,
-    borderColor: c.rule,
-    borderRadius: pt(6),
-    backgroundColor: c.white,
-  },
-  cardTagText: { fontSize: pt(10.5), lineHeight: 1.4, color: c.body },
 
   // --- awards ---------------------------------------------------------------
   awardGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

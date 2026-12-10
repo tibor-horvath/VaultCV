@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, Text, View } from '@react-pdf/renderer'
 import type { CvAward, CvEducation, CvExperience, CvLink, CvOpenSourceRepo, CvProject } from '../../../../types/cv'
-import { repoMetaLine, safeRepoHref } from '../../../../lib/openSource'
+import { repoFacts, safeRepoHref } from '../../../../lib/openSource'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
 import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
 import { pdfWebHref } from '../../../../lib/pdf/links'
@@ -48,14 +48,14 @@ function primaryHref(links: CvLink[] | undefined): string | undefined {
   return pdfWebHref((website ?? usable[0])?.url)
 }
 
-function Tags({ items, card = false }: { items: string[]; card?: boolean }) {
+function Tags({ items }: { items: string[] }) {
   const visible = items.filter(hasText).map((v) => v.trim())
   if (!visible.length) return null
   return (
     <View style={m.tags}>
       {visible.map((tag, i) => (
-        <View key={`${tag}:${i}`} style={card ? m.cardTag : m.tag}>
-          <Text style={card ? m.cardTagText : m.tagText}>{tag}</Text>
+        <View key={`${tag}:${i}`} style={m.tag}>
+          <Text style={m.tagText}>{tag}</Text>
         </View>
       ))}
     </View>
@@ -202,34 +202,79 @@ export function ModernEducation({ education, t }: { education: CvEducation[]; t:
   )
 }
 
-function ModernRepoCard({ repo, first, meta }: { repo: CvOpenSourceRepo; first: boolean; meta: string }) {
-  const links = [
-    { label: 'GitHub', href: pdfWebHref(safeRepoHref(repo.url, 'github')) },
-    { label: 'NuGet', href: pdfWebHref(safeRepoHref(repo.nugetUrl, 'nuget')) },
-  ].filter((l): l is { label: string; href: string } => Boolean(l.href))
+/** GitHub allows 20 topics; a CV row shows the first few. */
+const MAX_REPO_TOPICS = 5
+
+type LedgerLink = { label: string; href: string }
+
+/**
+ * One Projects entry as a ledger row: facts in a narrow left column, name, links, description and
+ * tags beside it, a hairline under each row. `leadFact` puts the first fact in the accent.
+ */
+function LedgerRow({
+  first,
+  facts,
+  leadFact,
+  title,
+  links,
+  description,
+  tags = [],
+}: {
+  first: boolean
+  facts: string[]
+  leadFact: boolean
+  title: string
+  links: LedgerLink[]
+  description?: string
+  tags?: string[]
+}) {
   return (
-    <View style={first ? [m.card, m.cardFirst] : m.card} wrap={false}>
-      <View style={m.entryRow}>
-        <Text style={m.entryTitle}>{repo.name}</Text>
-        {links.length ? (
-          <View style={m.cardLinks}>
-            {links.map((l) => (
-              <Link key={l.label} src={l.href} style={m.cardLink}>
-                {`${l.label} ↗`}
-              </Link>
-            ))}
-          </View>
-        ) : null}
+    <View style={first ? [m.ledgerRow, m.ledgerRowFirst] : m.ledgerRow} wrap={false}>
+      <View style={m.ledgerFacts}>
+        {facts.map((fact, i) => (
+          <Text key={`${fact}:${i}`} style={i === 0 && leadFact ? m.ledgerFactLead : m.ledgerFact}>
+            {fact}
+          </Text>
+        ))}
       </View>
-      {hasText(repo.description) ? <Text style={m.entryDetail}>{repo.description!.trim()}</Text> : null}
-      {meta ? <Text style={m.cardMeta}>{meta}</Text> : null}
+      <View style={m.ledgerBody}>
+        <View style={m.entryRow}>
+          <Text style={m.entryTitle}>{title}</Text>
+          {links.length ? (
+            <View style={m.ledgerLinks}>
+              {links.map((l) => (
+                <Link key={`${l.label}:${l.href}`} src={l.href} style={m.ledgerLink}>
+                  {`${l.label} ↗`}
+                </Link>
+              ))}
+            </View>
+          ) : null}
+        </View>
+        {hasText(description) ? <Text style={m.entryDetail}>{description.trim()}</Text> : null}
+        <Tags items={tags} />
+      </View>
     </View>
   )
 }
 
+function repoLinks(repo: CvOpenSourceRepo): LedgerLink[] {
+  return [
+    { label: 'GitHub', href: pdfWebHref(safeRepoHref(repo.url, 'github')) },
+    { label: 'NuGet', href: pdfWebHref(safeRepoHref(repo.nugetUrl, 'nuget')) },
+  ].filter((l): l is LedgerLink => Boolean(l.href))
+}
+
+function projectLinks(project: CvProject): LedgerLink[] {
+  return (project.links ?? []).flatMap((l) => {
+    const href = pdfWebHref(l.url)
+    return href && hasText(l.label) ? [{ label: l.label.trim(), href }] : []
+  })
+}
+
 /**
- * Projects, with the Open source group (GitHub repositories) first. Subheadings appear only when
- * both groups have entries.
+ * Projects as one ledger, with the Open source group (GitHub repositories) first. A repo's facts
+ * column holds its main language, license and start; a project's holds its tags, its stack.
+ * Subheadings appear only when both groups have entries.
  */
 export function ModernProjects({
   projects,
@@ -243,52 +288,54 @@ export function ModernProjects({
   t: PdfT
 }) {
   const grouped = repos.length > 0 && projects.length > 0
-  const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
+  const factOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
     <Section title={t('projects')}>
-      {/* A group label shares one unbreakable block with its first card, so a page break never
+      {/* A group label shares one unbreakable block with its first row, so a page break never
           leaves the label alone at the bottom of a page. */}
       {repos.map((r, i) => {
-        const card = <ModernRepoCard key={`${r.owner}/${r.name}`} repo={r} first={i === 0} meta={repoMetaLine(r, metaOpts)} />
+        const key = `${r.owner}/${r.name}`
+        const row = (
+          <LedgerRow
+            key={key}
+            first={i === 0}
+            facts={repoFacts(r, factOpts)}
+            leadFact={Boolean(r.languages?.length)}
+            title={r.name}
+            links={repoLinks(r)}
+            description={r.description}
+            tags={(r.topics ?? []).filter(hasText).slice(0, MAX_REPO_TOPICS)}
+          />
+        )
         return grouped && i === 0 ? (
-          <View key={`${r.owner}/${r.name}`} wrap={false}>
+          <View key={key} wrap={false}>
             <Text style={m.groupLabel}>{t('openSource')}</Text>
-            {card}
+            {row}
           </View>
         ) : (
-          card
+          row
         )
       })}
       {projects.map((p, i) => {
-        const links = (p.links ?? []).flatMap((l) => {
-          const href = pdfWebHref(l.url)
-          return href && hasText(l.label) ? [{ label: l.label.trim(), href }] : []
-        })
-        const card = (
-          <View key={`${p.name}:${i}`} style={i === 0 ? [m.card, m.cardFirst] : m.card} wrap={false}>
-            <View style={m.entryRow}>
-              <Text style={m.entryTitle}>{p.name}</Text>
-              {links.length ? (
-                <View style={m.cardLinks}>
-                  {links.map((l) => (
-                    <Link key={`${l.label}:${l.href}`} src={l.href} style={m.cardLink}>
-                      {`${l.label} ↗`}
-                    </Link>
-                  ))}
-                </View>
-              ) : null}
-            </View>
-            {hasText(p.description) ? <Text style={m.entryDetail}>{p.description.trim()}</Text> : null}
-            <Tags items={p.tags ?? []} card />
-          </View>
+        const key = `${p.name}:${i}`
+        const row = (
+          <LedgerRow
+            key={key}
+            first={i === 0}
+            facts={(p.tags ?? []).filter(hasText).map((tag) => tag.trim())}
+            leadFact
+            title={p.name}
+            links={projectLinks(p)}
+            description={p.description}
+          />
         )
         return grouped && i === 0 ? (
-          <View key={`group:${p.name}:${i}`} wrap={false}>
+          <View key={`group:${key}`} wrap={false}>
             <Text style={[m.groupLabel, m.groupLabelSpaced]}>{t('otherProjects')}</Text>
-            {card}
+            {row}
           </View>
         ) : (
-          card
+          row
         )
       })}
     </Section>

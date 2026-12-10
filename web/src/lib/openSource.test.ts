@@ -3,6 +3,7 @@ import type { CvOpenSourceRepo } from '../types/cv'
 import {
   formatRepoSince,
   normalizeRepoUrl,
+  repoFacts,
   repoMetaLine,
   safeRepoHref,
   visibleOpenSourceRepos,
@@ -57,5 +58,12 @@ describe('formatting', () => {
     expect(repoMetaLine({ ...repo, languages: [], license: undefined }, { locale: 'en', otherLabel: 'Other', sinceTemplate: '{date} óta' })).toBe(
       'Oct 2024 óta',
     )
+  })
+
+  it('lists the ledger facts one per line, leaving out missing ones', () => {
+    const opts = { locale: 'en', otherLabel: 'Egyéb', sinceTemplate: 'Since {date}' }
+    expect(repoFacts(repo, opts)).toEqual(['C#', 'MIT', 'Since Oct 2024'])
+    expect(repoFacts({ ...repo, languages: [{ name: 'Other', percent: 100 }], license: undefined, createdAt: undefined }, opts)).toEqual(['Egyéb'])
+    expect(repoFacts({ ...repo, languages: [], license: undefined, createdAt: 'nope' }, opts)).toEqual([])
   })
 })

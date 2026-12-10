@@ -86,6 +86,20 @@ export function languageColor(name: string): string | undefined {
   return LANGUAGE_COLORS[name]
 }
 
+/**
+ * The Modern PDF's ledger column, one fact a line: main language (no share), license, since.
+ * Missing facts are left out.
+ */
+export function repoFacts(repo: CvOpenSourceRepo, opts: { locale: string; otherLabel: string; sinceTemplate: string }): string[] {
+  const facts: string[] = []
+  const main = repo.languages?.[0]?.name
+  if (main) facts.push(main === 'Other' ? opts.otherLabel : main)
+  if (repo.license) facts.push(repo.license)
+  const since = formatRepoSince(repo.createdAt, opts.locale)
+  if (since) facts.push(opts.sinceTemplate.replace('{date}', since))
+  return facts
+}
+
 /** One line for the PDFs: "C# 100% · MIT · Since Oct 2024". */
 export function repoMetaLine(
   repo: CvOpenSourceRepo,
