@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.15.0](https://github.com/tibor-horvath/VaultCV/compare/v1.14.0...v1.15.0) (2026-12-10)
+
+
+### Features
+
+* add open source projects management to CV editor ([a293e5d](https://github.com/tibor-horvath/VaultCV/commit/a293e5d49a2dd94ea688b78608bd02926c15b39b))
+* implement ledger row for open source projects with facts display ([dbf81c5](https://github.com/tibor-horvath/VaultCV/commit/dbf81c5ab63140d11629a15f28ced911a2c4d452))
+
 ## [1.14.0](https://github.com/tibor-horvath/VaultCV/compare/v1.13.0...v1.14.0) (2026-12-08)
 
 
