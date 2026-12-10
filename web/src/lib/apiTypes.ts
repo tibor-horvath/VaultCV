@@ -52,6 +52,7 @@ export function isValidCvPayload(data: unknown): data is LocalizedCvData {
   if (data.awards !== undefined && !isValidAwardsArray(data.awards)) return false
   if (data.experience !== undefined && !Array.isArray(data.experience)) return false
   if (data.projects !== undefined && !Array.isArray(data.projects)) return false
+  if (data.openSourceRepos !== undefined && !Array.isArray(data.openSourceRepos)) return false
   if (data.education !== undefined && !Array.isArray(data.education)) return false
   if (data.credentials !== undefined && !Array.isArray(data.credentials)) return false
   if (data.links !== undefined && !Array.isArray(data.links)) return false

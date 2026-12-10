@@ -1,5 +1,5 @@
 import type { Locale } from './i18n'
-import { getMockCv } from './mockCv'
+import { getMockCv, MOCK_OPEN_SOURCE_REPOS } from './mockCv'
 import { parseSiteBranding, readCachedBranding, type SiteBranding } from './siteBranding'
 
 /**
@@ -95,6 +95,15 @@ async function handle(url: URL, method: string, init: RequestInit | undefined): 
       branding = parseSiteBranding(body)
       return json(200, branding)
     }
+  }
+
+  if (path === '/api/manage/github-repos' && method === 'GET') {
+    return json(200, {
+      repos: [
+        ...MOCK_OPEN_SOURCE_REPOS.map((r) => ({ name: r.name, description: r.description })),
+        { name: 'dotfiles', description: 'Personal shell and editor configuration.' },
+      ],
+    })
   }
 
   // No mock profile photo; the editor treats 404 as "no image yet".

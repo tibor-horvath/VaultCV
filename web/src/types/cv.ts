@@ -53,6 +53,44 @@ export type CvProject = {
   tags?: string[]
 }
 
+/** One repository the owner picked for the Projects section's Open source group. */
+export type CvOpenSourceRepoChoice = {
+  /** Repository name under `githubUser`, e.g. `RapidRepo`. */
+  name: string
+  /** Shows a NuGet link to this package when set. */
+  nugetPackageId?: string
+  /** Replaces GitHub's description in this profile's language. */
+  description?: string
+}
+
+/**
+ * The owner's choices, stored in the private profile. `/api/cv` turns them into `openSourceRepos`
+ * from GitHub's current data, so this never reaches a viewer.
+ */
+export type CvOpenSourceConfig = {
+  githubUser: string
+  /** Hides the group without forgetting the choices. */
+  hidden?: boolean
+  repos: CvOpenSourceRepoChoice[]
+}
+
+export type CvRepoLanguage = { name: string; percent: number }
+
+/** A public GitHub repository as `/api/cv` serves it, refreshed from GitHub on the server. */
+export type CvOpenSourceRepo = {
+  owner: string
+  name: string
+  url: string
+  description?: string
+  topics: string[]
+  languages: CvRepoLanguage[]
+  /** SPDX id, e.g. MIT. */
+  license?: string
+  /** ISO 8601: when the repository was created. */
+  createdAt?: string
+  nugetUrl?: string
+}
+
 export type CvEducation = {
   /** Stable key for list rendering; optional when composite fields uniquely identify the row. */
   id?: string
@@ -94,6 +132,10 @@ export type CvData = {
   languages?: string[]
   experience?: CvExperience[]
   projects?: CvProject[]
+  /** Owner's repo choices (private profile only; replaced by `openSourceRepos` when served). */
+  openSource?: CvOpenSourceConfig
+  /** Projects › Open source: current GitHub data for the chosen repositories. */
+  openSourceRepos?: CvOpenSourceRepo[]
   education?: CvEducation[]
   /** Optional chip list for a Hobbies & interests section. */
   hobbiesInterests?: string[]

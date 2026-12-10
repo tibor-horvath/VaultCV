@@ -1,7 +1,8 @@
 import { ToggleButton } from './ToggleButton'
 import { ConfirmButton } from './ConfirmButton'
 import { FolderKanban, Link2, Plus, Trash2 } from 'lucide-react'
-import type { ProjectRow, PublicProjectFlags } from './types'
+import type { OpenSourceDraft, ProjectRow, PublicProjectFlags } from './types'
+import { OpenSourcePanel } from './OpenSourcePanel'
 import { SiAppstoreIcon, SiGithubIcon, SiGitlabIcon, SiGoogleplayIcon, SiNpmIcon, SiPypiIcon, SiYoutubeIcon } from '../../components/icons/SimpleBrandIcons'
 import { IconSelect } from './IconSelect'
 import { useI18n } from '../../lib/i18n'
@@ -23,9 +24,11 @@ export function ProjectsSection(props: {
   setPublicProjects: (updater: (cur: PublicProjectFlags[]) => PublicProjectFlags[]) => void
   isMobile: boolean
   rowErrors?: string[]
+  openSource: OpenSourceDraft
+  setOpenSource: (updater: (cur: OpenSourceDraft) => OpenSourceDraft) => void
 }) {
   const { t } = useI18n()
-  const { projects, setProjects, publicProjects, setPublicProjects, isMobile, rowErrors } = props
+  const { projects, setProjects, publicProjects, setPublicProjects, isMobile, rowErrors, openSource, setOpenSource } = props
 
   const [lastAddedId, setLastAddedId] = useState<string | null>(null)
 
@@ -76,6 +79,8 @@ export function ProjectsSection(props: {
           </button>
         </div>
       </div>
+
+      <OpenSourcePanel openSource={openSource} setOpenSource={setOpenSource} />
 
       <div className="space-y-4">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

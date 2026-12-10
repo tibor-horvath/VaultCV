@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ExperienceSection } from './ExperienceSection'
 import { EducationSection } from './EducationSection'
 import { ProjectsSection } from './ProjectsSection'
+import { emptyOpenSourceDraft } from './openSourceDraft'
 import type { EducationRow, ExperienceRow, ProjectRow, PublicEducationFlags, PublicExperienceFlags, PublicProjectFlags } from './types'
 
 vi.mock('../../lib/i18n', () => ({
@@ -154,6 +155,8 @@ describe('Admin big sections: Add scroll + focus', () => {
           publicProjects={publicProjects}
           setPublicProjects={(updater) => setPublicProjects(updater)}
           isMobile
+          openSource={emptyOpenSourceDraft()}
+          setOpenSource={() => undefined}
         />
       )
     }

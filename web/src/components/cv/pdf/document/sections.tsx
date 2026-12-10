@@ -1,5 +1,6 @@
 import { Text, View } from '@react-pdf/renderer'
-import type { CvAward, CvCredential, CvEducation, CvExperience, CvProject } from '../../../../types/cv'
+import type { CvAward, CvCredential, CvEducation, CvExperience, CvOpenSourceRepo, CvProject } from '../../../../types/cv'
+import { repoMetaLine } from '../../../../lib/openSource'
 import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
 import { s } from '../../../../lib/pdf/styles'
 import {
@@ -99,13 +100,60 @@ function PdfProjectItem({ project: p, first }: { project: CvProject; first: bool
   )
 }
 
-export function PdfProjects({ projects, t }: { projects: CvProject[]; t: PdfT }) {
+function PdfRepoItem({ repo, first, meta }: { repo: CvOpenSourceRepo; first: boolean; meta: string }) {
+  return (
+    <View style={first ? [s.project, s.projectFirst] : s.project} wrap={false}>
+      <Text style={s.projectTitle}>{repo.name}</Text>
+      {hasText(repo.description) ? <Text style={s.entryDetail}>{repo.description}</Text> : null}
+      {meta ? <Text style={s.tagLine}>{meta}</Text> : null}
+    </View>
+  )
+}
+
+/**
+ * Projects, with the Open source group (GitHub repositories) first. Subheadings appear only when
+ * both groups have entries.
+ */
+export function PdfProjects({
+  projects,
+  repos = [],
+  locale = 'en',
+  t,
+}: {
+  projects: CvProject[]
+  repos?: CvOpenSourceRepo[]
+  locale?: string
+  t: PdfT
+}) {
+  const grouped = repos.length > 0 && projects.length > 0
+  const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
     <View style={s.section}>
       <PdfGutterRow label={t('projects')}>
-        {projects.map((p, i) => (
-          <PdfProjectItem key={`${p.name}:${i}`} project={p} first={i === 0} />
-        ))}
+        {/* A group label shares one unbreakable block with its first entry, so a page break
+            never leaves the label alone at the bottom of a page. */}
+        {repos.map((r, i) => {
+          const item = <PdfRepoItem key={`${r.owner}/${r.name}`} repo={r} first={i === 0} meta={repoMetaLine(r, metaOpts)} />
+          return grouped && i === 0 ? (
+            <View key={`${r.owner}/${r.name}`} wrap={false}>
+              <Text style={s.projectGroupLabel}>{t('openSource')}</Text>
+              {item}
+            </View>
+          ) : (
+            item
+          )
+        })}
+        {projects.map((p, i) => {
+          const item = <PdfProjectItem key={`${p.name}:${i}`} project={p} first={i === 0} />
+          return grouped && i === 0 ? (
+            <View key={`${p.name}:${i}`} style={s.projectGroup} wrap={false}>
+              <Text style={s.projectGroupLabel}>{t('otherProjects')}</Text>
+              {item}
+            </View>
+          ) : (
+            item
+          )
+        })}
       </PdfGutterRow>
     </View>
   )
@@ -114,12 +162,11 @@ export function PdfProjects({ projects, t }: { projects: CvProject[]; t: PdfT })
 export function PdfEducation({ education, t }: { education: CvEducation[]; t: PdfT }) {
   return (
     <View style={s.section}>
-      <PdfSectionHeading>{t('education')}</PdfSectionHeading>
-      {education.map((e) => {
+      {education.map((e, i) => {
         const rowKey = stableEducationKey(e)
         const qualification = [e.degree, e.field].filter(hasText).map((v) => v.trim()).join(' ')
         const detail = joinDot([e.program, hasText(e.gpa) ? `${t('adminGpa')} ${e.gpa.trim()}` : null, e.honors])
-        return (
+        const entry = (
           <PdfDatedEntry
             key={rowKey}
             dates={dateRange(e.start, e.end, t)}
@@ -144,6 +191,16 @@ export function PdfEducation({ education, t }: { education: CvEducation[]; t: Pd
             ) : null}
             <PdfBullets items={e.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
           </PdfDatedEntry>
+        )
+        // The heading travels with the first (short) entry: `minPresenceAhead` alone still let
+        // react-pdf strand it at the foot of a page.
+        return i === 0 ? (
+          <View key={rowKey} wrap={false}>
+            <PdfSectionHeading>{t('education')}</PdfSectionHeading>
+            {entry}
+          </View>
+        ) : (
+          entry
         )
       })}
     </View>

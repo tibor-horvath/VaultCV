@@ -22,6 +22,7 @@ import type {
   ExperienceRow,
   LinkRow,
   LocaleItem,
+  OpenSourceDraft,
   ProjectRow,
   PublicBasicsFlags,
   PublicEducationFlags,
@@ -112,6 +113,8 @@ export function AdminEditorPage(props: {
   publicProjects: PublicProjectFlags[]
   setPublicProjects: (updater: (cur: PublicProjectFlags[]) => PublicProjectFlags[]) => void
   projectRowErrors?: string[]
+  openSource: OpenSourceDraft
+  setOpenSource: (updater: (cur: OpenSourceDraft) => OpenSourceDraft) => void
 
   hobbiesInterests: string[]
   setHobbiesInterests: (v: string[]) => void
@@ -192,6 +195,8 @@ export function AdminEditorPage(props: {
     publicProjects,
     setPublicProjects,
     projectRowErrors,
+    openSource,
+    setOpenSource,
     hobbiesInterests,
     setHobbiesInterests,
     awards,
@@ -264,6 +269,8 @@ export function AdminEditorPage(props: {
               setPublicProjects={setPublicProjects}
               isMobile={isMobile}
               rowErrors={projectRowErrors}
+              openSource={openSource}
+              setOpenSource={setOpenSource}
             />
           </div>
         )

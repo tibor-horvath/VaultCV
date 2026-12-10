@@ -1,4 +1,4 @@
-import type { CvData } from '../types/cv'
+import type { CvData, CvOpenSourceRepo } from '../types/cv'
 import type { LocalizedCvData } from '../types/localization'
 import type { Locale } from './i18n'
 
@@ -386,11 +386,47 @@ function getMockCvDe(): LocalizedCvData {
   }
 }
 
+/** Example repositories for Projects › Open source, as `/api/cv` would serve them. */
+export const MOCK_OPEN_SOURCE_REPOS: CvOpenSourceRepo[] = [
+  {
+    owner: 'your-handle',
+    name: 'example-data-kit',
+    url: 'https://github.com/your-handle/example-data-kit',
+    description: 'Unit of Work and repository helpers for .NET, with auditing and paging built in.',
+    topics: ['dotnet', 'csharp', 'unit-of-work'],
+    languages: [{ name: 'C#', percent: 100 }],
+    license: 'MIT',
+    createdAt: '2024-10-16T16:04:31Z',
+    nugetUrl: 'https://www.nuget.org/packages/Example.DataKit',
+  },
+  {
+    owner: 'your-handle',
+    name: 'ci-workflows',
+    url: 'https://github.com/your-handle/ci-workflows',
+    description: 'Reusable GitHub Actions workflows: build, test, coverage comments and caching.',
+    topics: ['ci', 'github-actions'],
+    languages: [
+      { name: 'TypeScript', percent: 92.4 },
+      { name: 'Shell', percent: 6.1 },
+      { name: 'Other', percent: 1.5 },
+    ],
+    license: 'MIT',
+    createdAt: '2026-06-02T09:00:00Z',
+  },
+]
+
 export function getMockCv(locale: Locale): LocalizedCvData {
   const base = locale.split('-')[0]?.toLowerCase() ?? 'en'
-  if (base === 'hu') return getMockCvHu()
-  if (base === 'de') return getMockCvDe()
-  return getMockCvEn()
+  const cv = base === 'hu' ? getMockCvHu() : base === 'de' ? getMockCvDe() : getMockCvEn()
+  return {
+    ...cv,
+    // The stored choices (what the editor edits) and what /api/cv builds from them.
+    openSource: {
+      githubUser: 'your-handle',
+      repos: [{ name: 'example-data-kit', nugetPackageId: 'Example.DataKit' }, { name: 'ci-workflows' }],
+    },
+    openSourceRepos: MOCK_OPEN_SOURCE_REPOS,
+  }
 }
 
 /**

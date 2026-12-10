@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, Text, View } from '@react-pdf/renderer'
-import type { CvAward, CvEducation, CvExperience, CvLink, CvProject } from '../../../../types/cv'
+import type { CvAward, CvEducation, CvExperience, CvLink, CvOpenSourceRepo, CvProject } from '../../../../types/cv'
+import { repoMetaLine, safeRepoHref } from '../../../../lib/openSource'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
 import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
 import { pdfWebHref } from '../../../../lib/pdf/links'
@@ -201,15 +202,69 @@ export function ModernEducation({ education, t }: { education: CvEducation[]; t:
   )
 }
 
-export function ModernProjects({ projects, t }: { projects: CvProject[]; t: PdfT }) {
+function ModernRepoCard({ repo, first, meta }: { repo: CvOpenSourceRepo; first: boolean; meta: string }) {
+  const links = [
+    { label: 'GitHub', href: pdfWebHref(safeRepoHref(repo.url, 'github')) },
+    { label: 'NuGet', href: pdfWebHref(safeRepoHref(repo.nugetUrl, 'nuget')) },
+  ].filter((l): l is { label: string; href: string } => Boolean(l.href))
+  return (
+    <View style={first ? [m.card, m.cardFirst] : m.card} wrap={false}>
+      <View style={m.entryRow}>
+        <Text style={m.entryTitle}>{repo.name}</Text>
+        {links.length ? (
+          <View style={m.cardLinks}>
+            {links.map((l) => (
+              <Link key={l.label} src={l.href} style={m.cardLink}>
+                {`${l.label} ↗`}
+              </Link>
+            ))}
+          </View>
+        ) : null}
+      </View>
+      {hasText(repo.description) ? <Text style={m.entryDetail}>{repo.description!.trim()}</Text> : null}
+      {meta ? <Text style={m.cardMeta}>{meta}</Text> : null}
+    </View>
+  )
+}
+
+/**
+ * Projects, with the Open source group (GitHub repositories) first. Subheadings appear only when
+ * both groups have entries.
+ */
+export function ModernProjects({
+  projects,
+  repos = [],
+  locale = 'en',
+  t,
+}: {
+  projects: CvProject[]
+  repos?: CvOpenSourceRepo[]
+  locale?: string
+  t: PdfT
+}) {
+  const grouped = repos.length > 0 && projects.length > 0
+  const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
     <Section title={t('projects')}>
+      {/* A group label shares one unbreakable block with its first card, so a page break never
+          leaves the label alone at the bottom of a page. */}
+      {repos.map((r, i) => {
+        const card = <ModernRepoCard key={`${r.owner}/${r.name}`} repo={r} first={i === 0} meta={repoMetaLine(r, metaOpts)} />
+        return grouped && i === 0 ? (
+          <View key={`${r.owner}/${r.name}`} wrap={false}>
+            <Text style={m.groupLabel}>{t('openSource')}</Text>
+            {card}
+          </View>
+        ) : (
+          card
+        )
+      })}
       {projects.map((p, i) => {
         const links = (p.links ?? []).flatMap((l) => {
           const href = pdfWebHref(l.url)
           return href && hasText(l.label) ? [{ label: l.label.trim(), href }] : []
         })
-        return (
+        const card = (
           <View key={`${p.name}:${i}`} style={i === 0 ? [m.card, m.cardFirst] : m.card} wrap={false}>
             <View style={m.entryRow}>
               <Text style={m.entryTitle}>{p.name}</Text>
@@ -226,6 +281,14 @@ export function ModernProjects({ projects, t }: { projects: CvProject[]; t: PdfT
             {hasText(p.description) ? <Text style={m.entryDetail}>{p.description.trim()}</Text> : null}
             <Tags items={p.tags ?? []} card />
           </View>
+        )
+        return grouped && i === 0 ? (
+          <View key={`group:${p.name}:${i}`} wrap={false}>
+            <Text style={[m.groupLabel, m.groupLabelSpaced]}>{t('otherProjects')}</Text>
+            {card}
+          </View>
+        ) : (
+          card
         )
       })}
     </Section>

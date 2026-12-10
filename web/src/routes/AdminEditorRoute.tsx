@@ -107,6 +107,8 @@ export function AdminEditorRoute() {
       publicProjects={editor.publicProjects}
       setPublicProjects={editor.setPublicProjects}
       projectRowErrors={mergeRowErrors(editor.publicValidation.projects, editor.privateValidation.projects)}
+      openSource={editor.openSource}
+      setOpenSource={editor.setOpenSource}
       hobbiesInterests={editor.hobbiesInterests}
       setHobbiesInterests={editor.setHobbiesInterests}
       awards={editor.awards}

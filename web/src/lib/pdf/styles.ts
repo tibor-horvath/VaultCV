@@ -121,6 +121,9 @@ export const s = StyleSheet.create({
   project: { marginTop: pt(14) },
   projectFirst: { marginTop: 0 },
   projectTitle: { fontSize: pt(15), fontWeight: 600, lineHeight: 1.4, color: color.ink },
+  /** "Open source" / "Other projects" inside the Projects section. */
+  projectGroupLabel: { fontSize: pt(12.5), fontWeight: 600, lineHeight: 1.4, color: color.muted, marginBottom: pt(6) },
+  projectGroup: { marginTop: pt(16) },
 
   // --- compact rows (credentials, awards) ----------------------------------
   listRow: {

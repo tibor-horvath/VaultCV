@@ -70,6 +70,13 @@ export type PublicEducationFlags = {
 export type ProjectRow = { _id: string; name: string; description: string; tags?: string[]; links?: LabeledUrl[] }
 export type PublicProjectFlags = { name: boolean; tags: boolean; description: boolean }
 
+/** Projects › Open source choices, as edited (blank strings rather than undefined). */
+export type OpenSourceDraft = {
+  githubUser: string
+  hidden: boolean
+  repos: { name: string; nugetPackageId: string; description: string }[]
+}
+
 export type AwardRow = {
   _id: string
   title: string

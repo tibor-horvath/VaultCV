@@ -154,6 +154,11 @@ export const m = StyleSheet.create({
     backgroundColor: c.surface,
   },
   cardFirst: { marginTop: 0 },
+  /** Language · license · since, under an open source card's description. */
+  cardMeta: { marginTop: pt(6), fontSize: pt(11.5), lineHeight: 1.5, color: c.muted },
+  /** "Open source" / "Other projects" inside the Projects section. */
+  groupLabel: { marginTop: pt(4), marginBottom: pt(8), fontSize: pt(12.5), fontWeight: 600, lineHeight: 1.4, color: c.muted },
+  groupLabelSpaced: { marginTop: pt(16) },
   cardLinks: { flexDirection: 'row' },
   cardLink: { marginLeft: pt(12), fontSize: pt(12), fontWeight: 600, lineHeight: 1.5, color: c.accent, textDecoration: 'none' },
   cardTag: {

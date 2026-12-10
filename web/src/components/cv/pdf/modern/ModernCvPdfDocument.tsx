@@ -5,6 +5,7 @@ import { getBrand } from '../../../../lib/brand'
 import { buildPdfGeneratedAtFooterParts } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
+import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
 import { m } from '../../../../lib/pdf/modernStyles'
 import type { CvPdfDocumentProps } from '../document/CvPdfDocument'
 import type { PdfT } from '../document/primitives'
@@ -22,12 +23,15 @@ import {
  * Main-column sections. Credentials, skills and languages live in the sidebar, so their keys in
  * the profile's `sectionOrder` render nothing here; the remaining keys keep their relative order.
  */
-function renderMainSection(key: SectionKey, cv: CvData, t: PdfT) {
+function renderMainSection(key: SectionKey, cv: CvData, t: PdfT, locale: string) {
   switch (key) {
     case 'experience':
       return cv.experience?.length ? <ModernExperience experience={cv.experience} t={t} /> : null
-    case 'projects':
-      return cv.projects?.length ? <ModernProjects projects={cv.projects} t={t} /> : null
+    case 'projects': {
+      const repos = visibleOpenSourceRepos(cv.openSourceRepos)
+      const projects = withoutRepoDuplicates(cv.projects, repos)
+      return projects.length || repos.length ? <ModernProjects projects={projects} repos={repos} locale={locale} t={t} /> : null
+    }
     case 'education':
       return cv.education?.length ? <ModernEducation education={cv.education} t={t} /> : null
     case 'hobbiesInterests':
@@ -67,7 +71,7 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdf
           <View style={m.main}>
             <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
             {orderedSections.map((key) => (
-              <Fragment key={key}>{renderMainSection(key, cv, t)}</Fragment>
+              <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
             ))}
           </View>
         </View>

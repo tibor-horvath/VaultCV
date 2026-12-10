@@ -130,6 +130,21 @@ export async function writeSettingsJson(args: { slugFromName: string; jsonText: 
   return writeBlobText(getBlobClientByName(name), args.jsonText)
 }
 
+function githubCacheBlobName(slugFromName: string) {
+  const slug = safeSlugFromName(slugFromName)
+  if (!slug) throw new Error('Profile slug is empty (basics.name is required).')
+  return `${slug}-github-cache.json`
+}
+
+/** Server-side cache of public GitHub repository data, shared by every function instance. */
+export async function readGithubCacheJson(args: { slugFromName: string }) {
+  return readBlobText(getBlobClientByName(githubCacheBlobName(args.slugFromName)))
+}
+
+export async function writeGithubCacheJson(args: { slugFromName: string; jsonText: string }) {
+  return writeBlobText(getBlobClientByName(githubCacheBlobName(args.slugFromName)), args.jsonText)
+}
+
 function brandingBlobName(slugFromName: string) {
   const slug = safeSlugFromName(slugFromName)
   if (!slug) throw new Error('Profile slug is empty (basics.name is required).')

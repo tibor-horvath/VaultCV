@@ -127,7 +127,8 @@ describe('ModernCvPdfDocument', { timeout: 30_000 }, () => {
   it.each([
     ['Experience', 'Software Engineer'],
     ['Education', 'Example University'],
-    ['Projects', 'Private CV SPA'],
+    ['Projects', 'example-data-kit'],
+    ['Other projects', 'Private CV SPA'],
     ['Honors & awards', 'Employee of the Year'],
     ['CREDENTIALS', 'Microsoft Learn profile'],
   ])('keeps "%s" on the same page as "%s"', async (heading, firstEntry) => {

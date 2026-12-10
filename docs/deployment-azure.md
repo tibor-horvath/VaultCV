@@ -126,6 +126,8 @@ In the Azure Portal, open your Static Web App → **Settings** → **Environment
 | `CV_ALLOWED_ORIGINS` | Optional comma-separated origin allowlist for admin mutations (used by CSRF guard). Recommended when you have multiple domains (e.g. apex + `www`). |
 | `AZURE_STORAGE_CONNECTION_STRING` | Required for share links (Table Storage). Connection string to the storage account where the `sharelinks` table lives. |
 | `CV_SHARELINKS_TABLE` | Optional Table Storage table name for share links. Default: `sharelinks`. |
+| `GITHUB_CACHE_TTL_MINUTES` | Optional. How long the Projects › Open source data read from GitHub is reused before a refresh. Default: `60`. The cache lives in `{CV_PROFILE_SLUG}-github-cache.json` in the profile container. |
+| `GITHUB_TOKEN` | Optional. A GitHub token that raises the API rate limit. Only public repository data is ever shown; a fine-grained token with no extra permissions is enough. |
 
 > Profile JSON is stored in Blob Storage using these filenames:
 >

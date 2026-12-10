@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { firstLanguageTagFromAcceptLanguage, getHeaderInsensitive } from '../lib/httpHeaders'
 import { normalizeLocale } from '../lib/localeRegistry'
+import { resolveOpenSource } from '../lib/openSource'
 import { readProfileJsonV2 } from '../lib/profileBlobStore'
 import { getSigningSecret, readAccessToken, verifySessionToken } from '../lib/sessionAuth'
 import { validateShareLink } from '../lib/shareLinksTable'
@@ -154,8 +155,8 @@ export default async function (context: Context, req: HttpRequest) {
 
   let raw = ''
   let resolvedLocale = requestedLocale
+  const slug = readServerConfiguredProfileSlug()
   try {
-    const slug = readServerConfiguredProfileSlug()
     if (!slug) {
       context.res = jsonResponse(500, { error: 'CV data is not configured.' })
       return
@@ -196,6 +197,8 @@ export default async function (context: Context, req: HttpRequest) {
       if (basics && (basics.photoUrl === '/api/manage/profile/image' || basics.photoUrl === '/api/public-profile/image')) {
         basics.photoUrl = '/api/private-profile/image'
       }
+      // Stored repo choices → current GitHub data. Never fails the CV.
+      await resolveOpenSource(dataObj, { slugFromName: slug, log: (...args) => context.log(...args) })
     }
 
     const response = jsonResponse(200, data)

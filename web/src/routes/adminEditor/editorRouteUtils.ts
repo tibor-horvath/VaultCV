@@ -5,6 +5,7 @@ import type {
   ExperienceRow,
   LabeledUrl,
   LinkRow,
+  OpenSourceDraft,
   ProjectRow,
   PublicBasicsFlags,
   PublicEducationFlags,
@@ -119,6 +120,7 @@ export function buildDraftSignature(input: {
   experience: ExperienceRow[]
   education: EducationRow[]
   projects: ProjectRow[]
+  openSource: OpenSourceDraft
   hobbiesInterests: string[]
   awards: AwardRow[]
   publicBasics: PublicBasicsFlags

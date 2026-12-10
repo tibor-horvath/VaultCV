@@ -5,6 +5,7 @@ import { getBrand } from '../../../../lib/brand'
 import { buildPdfGeneratedAtFooterParts } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
+import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
 import { s } from '../../../../lib/pdf/styles'
 import { PdfHeader, PdfRunningHead } from './PdfHeader'
@@ -28,7 +29,7 @@ export type CvPdfDocumentProps = {
   generatedAt?: Date
 }
 
-function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date) {
+function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date, locale: string) {
   switch (key) {
     case 'credentials': {
       const credentials = printableCredentials(cv.credentials, now)
@@ -38,8 +39,11 @@ function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date) {
       return <PdfSkillsLanguages skills={cv.skills ?? []} languages={cv.languages ?? []} t={t} />
     case 'experience':
       return cv.experience?.length ? <PdfExperience experience={cv.experience} t={t} /> : null
-    case 'projects':
-      return cv.projects?.length ? <PdfProjects projects={cv.projects} t={t} /> : null
+    case 'projects': {
+      const repos = visibleOpenSourceRepos(cv.openSourceRepos)
+      const projects = withoutRepoDuplicates(cv.projects, repos)
+      return projects.length || repos.length ? <PdfProjects projects={projects} repos={repos} locale={locale} t={t} /> : null
+    }
     case 'education':
       return cv.education?.length ? <PdfEducation education={cv.education} t={t} /> : null
     case 'hobbiesInterests':
@@ -73,7 +77,7 @@ export function CvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocume
         <View style={s.body}>
           {cv.basics.summary?.trim() ? <PdfSummary summary={cv.basics.summary.trim()} t={t} /> : null}
           {orderedSections.map((key) => (
-            <Fragment key={key}>{renderSection(key, cv, t, now)}</Fragment>
+            <Fragment key={key}>{renderSection(key, cv, t, now, locale)}</Fragment>
           ))}
         </View>
 

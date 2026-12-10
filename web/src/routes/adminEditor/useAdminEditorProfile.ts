@@ -8,6 +8,7 @@ import type {
   ExperienceRow,
   LinkRow,
   LocaleItem,
+  OpenSourceDraft,
   ProjectRow,
   PublicBasicsFlags,
   PublicEducationFlags,
@@ -24,6 +25,7 @@ import {
   safeJsonParse,
 } from './utils'
 import { normalizeSectionOrder } from '../../lib/sectionOrder'
+import { emptyOpenSourceDraft, isValidGithubLogin, parseOpenSourceDraft, serializeOpenSource } from './openSourceDraft'
 import type { SectionKey } from '../../lib/sectionOrder'
 import type { PrivateValidation, PublicValidation } from './editorRouteUtils'
 import {
@@ -84,6 +86,7 @@ export function useAdminEditorProfile(params: {
   const [experience, setExperience] = useState<ExperienceRow[]>([])
   const [education, setEducation] = useState<EducationRow[]>([])
   const [projects, setProjects] = useState<ProjectRow[]>([])
+  const [openSource, setOpenSource] = useState<OpenSourceDraft>(emptyOpenSourceDraft)
   const [publicValidation, setPublicValidation] = useState<PublicValidation>(emptyPublicValidation())
   const [privateValidation, setPrivateValidation] = useState<PrivateValidation>(emptyPrivateValidation())
 
@@ -152,6 +155,7 @@ export function useAdminEditorProfile(params: {
         experience,
         education,
         projects,
+        openSource,
         publicBasics,
         publicSections,
         publicExperience,
@@ -178,6 +182,7 @@ export function useAdminEditorProfile(params: {
       experience,
       education,
       projects,
+      openSource,
       publicBasics,
       publicSections,
       publicExperience,
@@ -558,6 +563,7 @@ export function useAdminEditorProfile(params: {
           _id: crypto.randomUUID(),
         }
       })
+      const nextOpenSource = parseOpenSourceDraft(parsedPrivate.value.openSource)
       const nextHobbiesInterests = asStringArray(parsedPrivate.value.hobbiesInterests)
       const nextAwards = asArray(parsedPrivate.value.awards).map((x) => {
         const o = asObject(x)
@@ -588,6 +594,7 @@ export function useAdminEditorProfile(params: {
         experience: nextExperience,
         education: nextEducation,
         projects: nextProjects,
+        openSource: nextOpenSource,
         publicBasics: nextPublicBasics,
         publicSections: nextPublicSections,
         publicExperience: nextPublicExperience,
@@ -620,6 +627,7 @@ export function useAdminEditorProfile(params: {
       setExperience(nextExperience)
       setEducation(nextEducation)
       setProjects(nextProjects)
+      setOpenSource(nextOpenSource)
       setPublicValidation(emptyPublicValidation())
       setPrivateValidation(emptyPrivateValidation())
       setHasLoadedOnce(true)
@@ -933,6 +941,12 @@ export function useAdminEditorProfile(params: {
         return
       }
 
+      const openSourceToStore = serializeOpenSource(openSource)
+      if (openSourceToStore?.repos.length && !isValidGithubLogin(openSourceToStore.githubUser)) {
+        setError(t('adminValidationGithubUser'))
+        return
+      }
+
       const next: Record<string, unknown> = { ...(raw ?? {}) }
       next.basics = {
         ...(asObject(next.basics) ?? {}),
@@ -992,6 +1006,10 @@ export function useAdminEditorProfile(params: {
             links: (p.links ?? []).filter((l) => l.label.trim() && l.url.trim()),
           }
         })
+      if (openSourceToStore) next.openSource = openSourceToStore
+      else delete next.openSource
+      // Served data only (built by /api/cv from GitHub); never stored.
+      delete next.openSourceRepos
       next.hobbiesInterests = hobbiesInterests.filter(Boolean)
       next.awards = awards
         .filter((a) => (a.title ?? '').trim())
@@ -1336,6 +1354,8 @@ export function useAdminEditorProfile(params: {
     setEducation,
     projects,
     setProjects,
+    openSource,
+    setOpenSource,
     hobbiesInterests,
     setHobbiesInterests,
     awards,

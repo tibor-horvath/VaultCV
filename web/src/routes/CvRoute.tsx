@@ -16,7 +16,8 @@ import { FloatingBasicsMenu } from '../components/cv/FloatingBasicsMenu'
 import { AwardsList } from '../components/cv/AwardsList'
 import { EducationList } from '../components/cv/EducationList'
 import { ExperienceList } from '../components/cv/ExperienceList'
-import { ProjectsGrid } from '../components/cv/ProjectsGrid'
+import { ProjectsGroups } from '../components/cv/ProjectsGroups'
+import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../lib/openSource'
 import { Section } from '../components/cv/Section'
 import { SessionStatusBadge } from '../components/cv/SessionStatusBadge'
 import { SkillsChips } from '../components/cv/SkillsChips'
@@ -171,6 +172,8 @@ export function CvRoute() {
   // The top bar takes over exactly when the profile card has cleared the bar's own height.
   const [heroRef, isHeroScrolledPast] = useScrolledPast(56)
   const orderedSections: SectionKey[] = state.kind === 'ready' ? normalizeSectionOrder(state.cv.sectionOrder) : []
+  const openSourceRepos = state.kind === 'ready' ? visibleOpenSourceRepos(state.cv.openSourceRepos) : []
+  const otherProjects = state.kind === 'ready' ? withoutRepoDuplicates(state.cv.projects, openSourceRepos) : []
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfError, setPdfError] = useState(false)
   const [pdfVariant, setPdfVariant] = useState<PdfVariant>(readPdfVariantPreference)
@@ -360,10 +363,10 @@ export function CvRoute() {
                 </Section>
               )
             }
-            if (key === 'projects' && state.cv.projects?.length) {
+            if (key === 'projects' && (otherProjects.length || openSourceRepos.length)) {
               return (
                 <Section key="projects" title={t('projects')} icon={<LayoutGrid className="h-4 w-4" />}>
-                  <ProjectsGrid items={state.cv.projects} />
+                  <ProjectsGroups projects={otherProjects} repos={openSourceRepos} />
                 </Section>
               )
             }
