@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/tibor-horvath/VaultCV/compare/v1.16.0...v1.17.0) (2026-12-14)
+
+
+### Features
+
+* PDF themes and layouts, roles grouped by company, compact mobile footer ([#106](https://github.com/tibor-horvath/VaultCV/issues/106)) ([645e60b](https://github.com/tibor-horvath/VaultCV/commit/645e60bbb63c97df3a0bc17a58a57ecbae56dff0))
+
 ## [1.16.0](https://github.com/tibor-horvath/VaultCV/compare/v1.15.0...v1.16.0) (2026-12-14)
 
 
