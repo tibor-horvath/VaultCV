@@ -64,25 +64,4 @@ export const modernLayout = {
   footerBottom: pt(32),
 } as const
 
-/**
- * Modern palette: VaultCV's Vault Ink sidebar and Key Indigo accent. Every text color clears
- * 4.5:1 against the surface it sits on.
- */
-export const modernColor = {
-  ink: '#0B1020',
-  body: '#343A4F',
-  muted: '#5A6178',
-  rule: '#E4E6F0',
-  chipBorder: '#D5D8E6',
-  surface: '#F7F8FB',
-  accent: '#4F46E5',
-  accentDeep: '#3730A3',
-  tint: '#EEF0FF',
-  white: '#FFFFFF',
-  sidebar: '#0B1020',
-  sidebarText: '#E8EAF3',
-  sidebarMuted: '#9AA3BD',
-  sidebarLabel: '#A5ACF8',
-  sidebarLink: '#A5B4FC',
-  sidebarChip: '#3A4160',
-} as const
+// The Modern layout's colors are per theme: see `MODERN_PALETTES` in `lib/pdfThemes.ts`.

@@ -9,24 +9,21 @@ import {
   KeyRound,
   Link2,
   LoaderCircle,
-  LogOut,
   PlusCircle,
   QrCode,
   RefreshCw,
   Share2,
   Shield,
-  SquarePen,
   Trash2,
   X,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { useLoadingIndicator } from '../lib/loadingIndicator'
 import { redirectToLogin } from '../lib/authRedirect'
 import { useI18n } from '../lib/i18n'
 import { fetchAuthMe, extractEmailFromPrincipal, readJsonOrNull, toErrorMessage, type ClientPrincipal } from '../lib/adminAuth'
 import { IconSelect } from './adminEditor/IconSelect'
-import { AdminPageHeader } from './AdminPageHeader'
+import { AdminTopBar, adminBarButtonClass } from './adminShared/AdminTopBar'
 import { QrCodeModal } from '../components/QrCodeModal'
 
 type ShareLink = {
@@ -344,7 +341,7 @@ export function AdminShareRoute() {
   }
 
   return (
-    <div className="w-full space-y-6 py-8 lg:space-y-8 lg:py-10">
+    <div className="w-full space-y-6 pb-8 lg:space-y-8 lg:pb-10">
       {qrLink ? (
         <QrCodeModal
           shareUrlBase={`${window.location.origin}/?s=${encodeURIComponent(qrLink.rowKey)}`}
@@ -353,37 +350,13 @@ export function AdminShareRoute() {
           onClose={() => setQrLink(null)}
         />
       ) : null}
-      <AdminPageHeader
-        title={t('adminShareCv')}
-        icon={<Shield className="h-5 w-5" />}
-        headingLevel="h1"
+      <AdminTopBar
+        page="share"
         signedInEmail={signedInEmail}
         actions={
-          <>
-          <Link
-            to="/admin"
-            className="vc-focusable inline-flex h-8 items-center gap-1.5 rounded-field border border-line bg-surface px-2.5 text-xs font-semibold text-ink-muted shadow-card hover:border-line-strong hover:bg-surface-muted hover:text-ink"
-          >
-            <Shield className="h-3.5 w-3.5 shrink-0" /> {t('adminDashboard')}
-          </Link>
-          <Link
-            to="/admin/editor"
-            className="vc-focusable inline-flex h-8 items-center gap-1.5 rounded-field border border-line bg-surface px-2.5 text-xs font-semibold text-ink-muted shadow-card hover:border-line-strong hover:bg-surface-muted hover:text-ink"
-          >
-            <SquarePen className="h-3.5 w-3.5 shrink-0" /> {t('adminEditCv')}
-          </Link>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => refresh()}
-            className="vc-focusable inline-flex h-8 items-center gap-1.5 rounded-field border border-line bg-surface px-2.5 text-xs font-semibold text-ink-muted shadow-card hover:border-line-strong hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-55"
-          >
-            <RefreshCw className="h-3.5 w-3.5 shrink-0" /> {t('adminRefresh')}
+          <button type="button" disabled={loading} onClick={() => refresh()} className={adminBarButtonClass}>
+            <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('adminRefresh')}
           </button>
-          <a className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted underline underline-offset-4" href="/.auth/logout">
-            <LogOut className="h-3.5 w-3.5 shrink-0" /> {t('adminSignOut')}
-          </a>
-          </>
         }
       />
 

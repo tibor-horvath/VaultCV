@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '../lib/i18n'
+import { ThemeProvider } from '../lib/themeContext'
 import { AdminShareRoute } from './AdminRoute'
 import { redirectToLogin } from '../lib/authRedirect'
 
@@ -82,7 +83,9 @@ function renderRoute() {
     mountedRoot!.render(
       <MemoryRouter>
         <LocaleProvider>
-          <AdminShareRoute />
+          <ThemeProvider>
+            <AdminShareRoute />
+          </ThemeProvider>
         </LocaleProvider>
       </MemoryRouter>,
     )

@@ -2,56 +2,15 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import { ChevronDown, Download, FileDown, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18n'
 import type { MessageKey } from '../../i18n/messages'
+import type { PdfThemeId } from '../../lib/pdfThemes'
 import { PDF_VARIANTS, type PdfVariant } from '../../lib/pdfVariant'
 import { Button } from '../ui/Button'
 import { cn } from '../ui/cn'
+import { ModernPdfThumb, PrintPdfThumb } from './PdfThumbs'
 
 const VARIANT_COPY: Record<PdfVariant, { title: MessageKey; hint: MessageKey }> = {
   modern: { title: 'pdfVariantModern', hint: 'pdfVariantModernHint' },
   print: { title: 'pdfVariantPrint', hint: 'pdfVariantPrintHint' },
-}
-
-/**
- * Miniatures of the two layouts. They depict paper, so they keep paper colors in dark mode.
- * Drawn at phone size; the desktop cards scale them up rather than redraw them.
- */
-function ModernThumb() {
-  return (
-    <span className="flex h-[84px] w-16 shrink-0 overflow-hidden rounded-md border border-[#D5D8E6] bg-white" aria-hidden="true">
-      <span className="flex w-[21px] flex-col items-center gap-1 bg-[#0B1020] pt-[7px]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#4F46E5]" />
-        <span className="h-0.5 w-[13px] bg-[#5A6178]" />
-        <span className="h-0.5 w-[13px] bg-[#5A6178]" />
-        <span className="h-0.5 w-[13px] bg-[#5A6178]" />
-      </span>
-      <span className="flex flex-1 flex-col gap-1 px-1.5 py-2">
-        <span className="h-1 w-[26px] bg-[#0B1020]" />
-        <span className="h-0.5 w-[18px] bg-[#4F46E5]" />
-        <span className="mt-1 h-0.5 bg-[#D5D8E6]" />
-        <span className="h-0.5 bg-[#D5D8E6]" />
-        <span className="h-0.5 w-[22px] bg-[#D5D8E6]" />
-        <span className="mt-1 h-2.5 rounded-sm bg-[#EEF0FF]" />
-      </span>
-    </span>
-  )
-}
-
-function PrintThumb() {
-  return (
-    <span className="flex h-[84px] w-16 shrink-0 flex-col gap-1 rounded-md border border-[#D5D8E6] bg-white px-[7px] py-2" aria-hidden="true">
-      <span className="flex items-center gap-1">
-        <span className="h-[9px] w-[9px] bg-[#D4D4D4]" />
-        <span className="h-1 w-6 bg-[#111111]" />
-      </span>
-      <span className="mt-[3px] h-px bg-[#D4D4D4]" />
-      {[true, false, true, false].map((labelled, i) => (
-        <span key={i} className={cn('flex gap-1', i === 2 && 'mt-[3px]')}>
-          <span className={cn('h-0.5 w-3', labelled && 'bg-[#1F4A7A]')} />
-          <span className="h-0.5 flex-1 bg-[#9A9A9A]" />
-        </span>
-      ))}
-    </span>
-  )
 }
 
 /**
@@ -63,11 +22,14 @@ function PrintThumb() {
 export function PdfDownloadMenu({
   busy,
   selected,
+  theme,
   onSelect,
   onDownload,
 }: {
   busy: boolean
   selected: PdfVariant
+  /** The Modern layout's color theme, so its preview matches the download. */
+  theme?: PdfThemeId
   onSelect: (variant: PdfVariant) => void
   onDownload: (variant: PdfVariant) => void
 }) {
@@ -213,7 +175,7 @@ export function PdfDownloadMenu({
                       )}
                     >
                       <span className="sm:mb-[-1px] sm:origin-bottom sm:scale-[1.6]">
-                        {variant === 'modern' ? <ModernThumb /> : <PrintThumb />}
+                        {variant === 'modern' ? <ModernPdfThumb theme={theme} /> : <PrintPdfThumb />}
                       </span>
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1 sm:px-3.5 sm:pb-3.5 sm:pt-3">

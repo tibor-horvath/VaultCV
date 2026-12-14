@@ -1,8 +1,10 @@
 import DOMPurify, { type DOMPurify as DOMPurifyInstance } from 'dompurify'
 
+import { DEFAULT_PDF_THEME, isPdfThemeId, type PdfThemeId } from './pdfThemes'
+
 /**
- * Admin-managed branding: a custom tab icon and a footer brandmark. Mirrors `api/lib/branding.ts`,
- * which validates and stores it; images arrive as base64 data URLs.
+ * Admin-managed branding: a custom tab icon, a footer brandmark and the Modern PDF's color theme.
+ * Mirrors `api/lib/branding.ts`, which validates and stores it; images arrive as base64 data URLs.
  */
 export type Brandmark =
   | { type: 'image'; src: string; srcDark?: string; alt?: string; href?: string }
@@ -11,6 +13,8 @@ export type Brandmark =
 export type SiteBranding = {
   favicon?: string
   brandmark?: Brandmark
+  /** Absent means `DEFAULT_PDF_THEME`. */
+  pdfTheme?: PdfThemeId
 }
 
 export const MAX_FAVICON_BYTES = 64 * 1024
@@ -50,6 +54,7 @@ export function parseSiteBranding(value: unknown): SiteBranding {
       branding.brandmark = { type: 'html', html: mark.html as string, htmlDark: optionalString(mark.htmlDark) }
     }
   }
+  if (isPdfThemeId(raw.pdfTheme) && raw.pdfTheme !== DEFAULT_PDF_THEME) branding.pdfTheme = raw.pdfTheme
   return branding
 }
 
@@ -79,7 +84,7 @@ export function readCachedBranding(): SiteBranding {
 
 export function writeCachedBranding(branding: SiteBranding) {
   try {
-    if (branding.favicon || branding.brandmark) localStorage.setItem(STORAGE_KEY, JSON.stringify(branding))
+    if (branding.favicon || branding.brandmark || branding.pdfTheme) localStorage.setItem(STORAGE_KEY, JSON.stringify(branding))
     else localStorage.removeItem(STORAGE_KEY)
   } catch {
     // storage full or blocked: the cache is only a nicety

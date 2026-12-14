@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AdminEditorRoute } from './AdminEditorRoute'
 import { LocaleProvider } from '../lib/i18n'
+import { ThemeProvider } from '../lib/themeContext'
 import { deMessages } from '../i18n/messages/de'
 import { huMessages } from '../i18n/messages/hu'
 
@@ -88,7 +89,9 @@ function renderRoute() {
     mountedRoot!.render(
       <MemoryRouter>
         <LocaleProvider>
-          <AdminEditorRoute />
+          <ThemeProvider>
+            <AdminEditorRoute />
+          </ThemeProvider>
         </LocaleProvider>
       </MemoryRouter>,
     )

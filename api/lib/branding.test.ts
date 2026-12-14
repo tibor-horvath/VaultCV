@@ -83,4 +83,17 @@ describe('parseBranding', () => {
   it('rejects unknown brandmark types', () => {
     expect(parseBranding({ brandmark: { type: 'video' } }).ok).toBe(false)
   })
+
+  it('keeps a known PDF theme', () => {
+    expect(parseBranding({ pdfTheme: 'teal' })).toEqual({ ok: true, value: { pdfTheme: 'teal' } })
+  })
+
+  it('stores the default PDF theme as no theme', () => {
+    expect(parseBranding({ pdfTheme: 'indigo' })).toEqual({ ok: true, value: {} })
+  })
+
+  it('drops an unknown PDF theme without losing the rest', () => {
+    expect(parseBranding({ favicon: PNG, pdfTheme: 'neon' })).toEqual({ ok: true, value: { favicon: PNG } })
+    expect(parseBranding({ pdfTheme: 42 })).toEqual({ ok: true, value: {} })
+  })
 })

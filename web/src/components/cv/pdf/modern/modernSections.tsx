@@ -5,7 +5,7 @@ import { repoFacts, safeRepoHref } from '../../../../lib/openSource'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
 import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
 import { pdfWebHref } from '../../../../lib/pdf/links'
-import { m } from '../../../../lib/pdf/modernStyles'
+import { useModernStyles } from './modernStylesContext'
 import { pt } from '../../../../lib/pdf/tokens'
 import { hasText } from '../../../../lib/pdf/text'
 import { dateRange } from '../document/format'
@@ -20,6 +20,7 @@ import type { PdfT } from '../document/primitives'
 const SECTION_HEADING_MIN_AHEAD = pt(140)
 
 function SectionHeading({ children }: { children: string }) {
+  const m = useModernStyles()
   return (
     <View style={m.sectionHead} minPresenceAhead={SECTION_HEADING_MIN_AHEAD}>
       <Text style={m.sectionTitle}>{children}</Text>
@@ -33,6 +34,7 @@ function SectionHeading({ children }: { children: string }) {
  * a grid of `wrap={false}` cards: react-pdf moved the cards and left the heading behind.
  */
 function Section({ title, atomic = false, children }: { title: string; atomic?: boolean; children: ReactNode }) {
+  const m = useModernStyles()
   return (
     <View style={m.section} wrap={!atomic}>
       <SectionHeading>{title}</SectionHeading>
@@ -49,6 +51,7 @@ function primaryHref(links: CvLink[] | undefined): string | undefined {
 }
 
 function Tags({ items }: { items: string[] }) {
+  const m = useModernStyles()
   const visible = items.filter(hasText).map((v) => v.trim())
   if (!visible.length) return null
   return (
@@ -63,6 +66,7 @@ function Tags({ items }: { items: string[] }) {
 }
 
 function Bullets({ items, keyFor }: { items: string[]; keyFor: (index: number) => string }) {
+  const m = useModernStyles()
   const visible = items.filter(hasText)
   if (!visible.length) return null
   return (
@@ -96,6 +100,7 @@ function TimelineEntry({
   last: boolean
   children?: ReactNode
 }) {
+  const m = useModernStyles()
   return (
     <View style={m.entry}>
       <View style={m.entryRail}>
@@ -130,6 +135,7 @@ function TimelineEntry({
 }
 
 export function ModernHeader({ name, headline, summary }: { name: string; headline: string; summary?: string }) {
+  const m = useModernStyles()
   const { role, chip } = parseBasicsHeadline(headline)
   return (
     <View>
@@ -170,6 +176,7 @@ export function ModernExperience({ experience, t }: { experience: CvExperience[]
 }
 
 export function ModernEducation({ education, t }: { education: CvEducation[]; t: PdfT }) {
+  const m = useModernStyles()
   return (
     <Section title={t('education')}>
       {education.map((e, i) => {
@@ -228,6 +235,7 @@ function LedgerRow({
   description?: string
   tags?: string[]
 }) {
+  const m = useModernStyles()
   return (
     <View style={first ? [m.ledgerRow, m.ledgerRowFirst] : m.ledgerRow} wrap={false}>
       <View style={m.ledgerFacts}>
@@ -287,6 +295,7 @@ export function ModernProjects({
   locale?: string
   t: PdfT
 }) {
+  const m = useModernStyles()
   const grouped = repos.length > 0 && projects.length > 0
   const factOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
@@ -343,6 +352,7 @@ export function ModernProjects({
 }
 
 export function ModernAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
+  const m = useModernStyles()
   const awardKey = (a: CvAward, i: number) => a.id ?? `${a.title}:${a.issuer ?? ''}:${a.year ?? ''}:${i}`
   return (
     <Section title={t('honorsAwards')} atomic>
@@ -360,6 +370,7 @@ export function ModernAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
 }
 
 export function ModernInterests({ title, items }: { title: string; items: string[] }) {
+  const m = useModernStyles()
   const visible = items.filter(hasText).map((v) => v.trim())
   if (!visible.length) return null
   return (

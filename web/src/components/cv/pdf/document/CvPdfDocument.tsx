@@ -7,6 +7,7 @@ import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sec
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
+import type { PdfThemeId } from '../../../../lib/pdfThemes'
 import { s } from '../../../../lib/pdf/styles'
 import { PdfHeader, PdfRunningHead } from './PdfHeader'
 import type { PdfT } from './primitives'
@@ -27,6 +28,8 @@ export type CvPdfDocumentProps = {
   locale: string
   photo: PdfProfilePhoto
   generatedAt?: Date
+  /** Colors of the Modern layout; the Print layout has none. Defaults to `DEFAULT_PDF_THEME`. */
+  theme?: PdfThemeId
 }
 
 function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date, locale: string) {

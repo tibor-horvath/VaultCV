@@ -3,7 +3,7 @@ import { Image, Link, Text, View } from '@react-pdf/renderer'
 import type { CvCredential, CvData } from '../../../../types/cv'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
 import { displayUrl, pdfMailHref, pdfTelHref, pdfWebHref } from '../../../../lib/pdf/links'
-import { m } from '../../../../lib/pdf/modernStyles'
+import { useModernStyles } from './modernStylesContext'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
 import { hasText, initialsOf, splitLanguageLevel } from '../../../../lib/pdf/text'
 import { credentialDates, credentialKey, issuerDetail, orderCredentials } from '../document/format'
@@ -13,6 +13,7 @@ import type { PdfT } from '../document/primitives'
 type PdfStyle = ComponentProps<typeof Link>['style']
 
 function SideSection({ label, children }: { label: string; children: ReactNode }) {
+  const m = useModernStyles()
   return (
     <View style={m.sideSection}>
       <View minPresenceAhead={40}>
@@ -35,6 +36,7 @@ function MaybeLink({ href, style, children }: { href: string | undefined; style:
 }
 
 function Contact({ cv, t }: { cv: CvData; t: PdfT }) {
+  const m = useModernStyles()
   const { email, mobile, location } = cv.basics
   const rows = [
     hasText(email) ? { key: 'email', text: email.trim(), href: pdfMailHref(email) } : null,
@@ -56,6 +58,7 @@ function Contact({ cv, t }: { cv: CvData; t: PdfT }) {
 }
 
 function Profiles({ cv, t }: { cv: CvData; t: PdfT }) {
+  const m = useModernStyles()
   const links = (cv.links ?? []).flatMap((l) => {
     const href = pdfWebHref(l.url)
     return href && hasText(l.label) ? [{ label: l.label.trim(), href }] : []
@@ -78,6 +81,7 @@ function Profiles({ cv, t }: { cv: CvData; t: PdfT }) {
 }
 
 function Chips({ items }: { items: string[] }) {
+  const m = useModernStyles()
   return (
     <View style={m.chips}>
       {items.map((item, i) => (
@@ -90,6 +94,7 @@ function Chips({ items }: { items: string[] }) {
 }
 
 function Credentials({ credentials, t }: { credentials: CvCredential[]; t: PdfT }) {
+  const m = useModernStyles()
   return (
     <SideSection label={t('credentials')}>
       {orderCredentials(credentials).map((c, i) => {
@@ -130,6 +135,7 @@ export function ModernSidebar({
   credentials: CvCredential[]
   t: PdfT
 }) {
+  const m = useModernStyles()
   const skills = (cv.skills ?? []).filter(hasText).map((s) => s.trim())
   const languages = (cv.languages ?? []).filter(hasText).map(splitLanguageLevel)
 
@@ -175,6 +181,7 @@ export function ModernSidebar({
 
 /** Name, role and email at the foot of the sidebar on every page after the first. */
 export function ModernSidebarRunningHead({ cv }: { cv: CvData }) {
+  const m = useModernStyles()
   const { role } = parseBasicsHeadline(cv.basics.headline)
   const email = cv.basics.email?.trim()
   const mail = pdfMailHref(email)

@@ -6,6 +6,7 @@ import { getBrand } from '../src/lib/brand'
 import { enMessages } from '../src/i18n/messages'
 import type { MessageKey } from '../src/i18n/messages'
 import { huMessages } from '../src/i18n/messages/hu'
+import { MODERN_PALETTES, type PdfThemeId } from '../src/lib/pdfThemes'
 import type { CvData } from '../src/types/cv'
 import { ModernCvPdfDocument } from '../src/components/cv/pdf/modern/ModernCvPdfDocument'
 import {
@@ -28,10 +29,20 @@ function tFor(locale: 'en' | 'hu') {
   return (key: MessageKey) => messages[key] ?? enMessages[key]
 }
 
-function render(locale: 'en' | 'hu' = 'en', cv: CvData = getMockCv(locale)) {
+function render(locale: 'en' | 'hu' = 'en', cv: CvData = getMockCv(locale), theme?: PdfThemeId) {
   return renderToBuffer(
-    <ModernCvPdfDocument cv={cv} t={tFor(locale)} locale={locale} photo={{ kind: 'fallback' }} generatedAt={GENERATED_AT} />,
+    <ModernCvPdfDocument cv={cv} t={tFor(locale)} locale={locale} photo={{ kind: 'fallback' }} generatedAt={GENERATED_AT} theme={theme} />,
   )
+}
+
+/** Every fill color the page content sets (`r g b scn` in DeviceRGB), as upper-case hex. */
+function fillColors(pdf: Buffer): Set<string> {
+  const hex = (v: string) => Math.round(Number(v) * 255).toString(16).padStart(2, '0')
+  const found = new Set<string>()
+  for (const [, r, g, b] of inflateAllStreams(pdf).matchAll(/([\d.]+) ([\d.]+) ([\d.]+) (?:scn|rg)\b/g)) {
+    found.add(`#${hex(r!)}${hex(g!)}${hex(b!)}`.toUpperCase())
+  }
+  return found
 }
 
 /** The mock CV with its work history repeated until it cannot fit on one page. */
@@ -150,5 +161,16 @@ describe('ModernCvPdfDocument', { timeout: 30_000 }, () => {
     for (const ch of ['ő', 'ű', 'Ő', 'Ű', 'í', 'ó']) {
       expect(cps.has(ch.codePointAt(0)!), `${ch} must be extractable`).toBe(true)
     }
+  })
+
+  it('paints the chosen theme and defaults to indigo', async () => {
+    const teal = fillColors(await render('en', getMockCv('en'), 'teal'))
+    expect(teal).toContain(MODERN_PALETTES.teal.sidebar)
+    expect(teal).toContain(MODERN_PALETTES.teal.accent)
+    expect(teal).not.toContain(MODERN_PALETTES.indigo.accent)
+
+    const fallback = fillColors(await render())
+    expect(fallback).toContain(MODERN_PALETTES.indigo.sidebar)
+    expect(fallback).toContain(MODERN_PALETTES.indigo.accent)
   })
 })

@@ -115,7 +115,7 @@ describe('AdminBrandingRoute', () => {
       brandmark: { type: 'html', html: '<a href="https://example.com">Me</a>' },
     })
     expect((put[1] as RequestInit).headers).toMatchObject({ 'x-cv-admin': '1' })
-    expect(el.textContent).toContain(enMessages.adminBrandingSaved)
+    expect(el.textContent).toContain(enMessages.adminAllChangesSaved)
   })
 
   it('blocks saving an incomplete brandmark', async () => {
@@ -138,4 +138,17 @@ describe('AdminBrandingRoute', () => {
     expect(buttonByText(enMessages.adminBrandingMarkNone)?.getAttribute('aria-pressed')).toBe('true')
     expect(el.textContent).not.toContain(enMessages.adminBrandingUnsaved)
   })
+
+  it('keeps the PDF theme, which the PDF page sets, when saving branding', async () => {
+    stored = { pdfTheme: 'forest' }
+    await renderRoute()
+    act(() => buttonByText(enMessages.adminBrandingMarkHtml)!.click())
+    setTextarea(container!.querySelector('textarea')!, '<b>TH</b>')
+    await act(async () => {
+      buttonByText(enMessages.adminBrandingSave)!.click()
+    })
+    await flush()
+    expect(stored).toMatchObject({ pdfTheme: 'forest', brandmark: { type: 'html' } })
+  })
 })
+

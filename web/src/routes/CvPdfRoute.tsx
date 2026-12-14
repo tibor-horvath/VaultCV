@@ -14,6 +14,7 @@ import { withMonogramGlyphs } from '../lib/pdf/monogram'
 import { resolvePdfProfilePhoto, type PdfProfilePhoto } from '../lib/pdf/pdfImage'
 import { getMockCv } from '../lib/mockCv'
 import { useI18n } from '../lib/i18n'
+import { useSiteBranding } from '../lib/siteBrandingContext'
 import { clearStoredAccessCode, getStoredAccessCode } from '../lib/accessSession'
 import { useCvRouteState } from '../hooks/useCvRouteState'
 import { DEFAULT_PDF_VARIANT, isPdfVariant, PDF_VARIANTS, type PdfVariant } from '../lib/pdfVariant'
@@ -26,6 +27,7 @@ const VARIANT_LABEL = { modern: 'pdfVariantModern', print: 'pdfVariantPrint' } a
  */
 export default function CvPdfRoute() {
   const { locale, t } = useI18n()
+  const { branding } = useSiteBranding()
   const [params, setParams] = useSearchParams()
   /** `?variant=print|modern` picks the layout under preview. */
   const variantParam = params.get('variant')
@@ -73,7 +75,7 @@ export default function CvPdfRoute() {
     setBusy(true)
     try {
       const name = cvData.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
-      await downloadCvPdf({ cv: cvData, t, locale, variant, fileBaseName: name })
+      await downloadCvPdf({ cv: cvData, t, locale, variant, theme: branding.pdfTheme, fileBaseName: name })
     } finally {
       setBusy(false)
     }
@@ -171,7 +173,7 @@ export default function CvPdfRoute() {
 
       {cvReady && cvData && photo ? (
         <PDFViewer key={variant} style={{ width: '100%', height: '90vh', border: 0 }} showToolbar>
-          <PdfDocument cv={cvData} t={t} locale={locale} photo={photo} />
+          <PdfDocument cv={cvData} t={t} locale={locale} photo={photo} theme={branding.pdfTheme} />
         </PDFViewer>
       ) : null}
     </div>

@@ -44,6 +44,7 @@ import { buildPhotoSrc } from '../lib/cvPresentation'
 import { downloadCvPdf } from '../lib/downloadCvPdf'
 import { readPdfVariantPreference, writePdfVariantPreference, type PdfVariant } from '../lib/pdfVariant'
 import { PdfDownloadMenu } from '../components/cv/PdfDownloadMenu'
+import { useSiteBranding } from '../lib/siteBrandingContext'
 import { fetchProfileScopedLocales } from '../lib/profileLocaleAvailability'
 import { normalizeSectionOrder } from '../lib/sectionOrder'
 
@@ -164,6 +165,7 @@ function formatCountdown(totalSeconds: number) {
 
 export function CvRoute() {
   const { locale, t } = useI18n()
+  const { branding } = useSiteBranding()
   const { goHome } = useAppView()
   const accessCode = getStoredAccessCode()
   const state = useCvState(accessCode, locale)
@@ -202,7 +204,7 @@ export function CvRoute() {
     setPdfError(false)
     try {
       const name = state.cv.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
-      await downloadCvPdf({ cv: state.cv, t, locale, variant, fileBaseName: name })
+      await downloadCvPdf({ cv: state.cv, t, locale, variant, theme: branding.pdfTheme, fileBaseName: name })
     } catch {
       // Previously this rejected unhandled and the button just reset, leaving no feedback.
       setPdfError(true)
@@ -295,6 +297,7 @@ export function CvRoute() {
               <PdfDownloadMenu
                 busy={pdfBusy}
                 selected={pdfVariant}
+                theme={branding.pdfTheme}
                 onSelect={handleSelectPdfVariant}
                 onDownload={(variant) => void handleDownloadPdf(variant)}
               />

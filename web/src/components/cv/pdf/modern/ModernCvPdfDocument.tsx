@@ -6,10 +6,11 @@ import { buildPdfGeneratedAtFooterParts } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
-import { m } from '../../../../lib/pdf/modernStyles'
+import { modernStylesFor } from '../../../../lib/pdf/modernStyles'
 import type { CvPdfDocumentProps } from '../document/CvPdfDocument'
 import type { PdfT } from '../document/primitives'
 import { ModernSidebar, ModernSidebarRunningHead } from './ModernSidebar'
+import { ModernStylesContext } from './modernStylesContext'
 import {
   ModernAwards,
   ModernEducation,
@@ -47,7 +48,8 @@ function renderMainSection(key: SectionKey, cv: CvData, t: PdfT, locale: string)
  * The screen-first CV: a full-height Vault Ink sidebar beside a white main column, color, and live
  * links. Same content rules as the print layout (expired credentials hidden, selectable text).
  */
-export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocumentProps) {
+export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme }: CvPdfDocumentProps) {
+  const m = modernStylesFor(theme)
   const brand = getBrand()
   const now = generatedAt ?? new Date()
   const footer = buildPdfGeneratedAtFooterParts(now, brand)
@@ -62,42 +64,44 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdf
       producer={brand.displayName}
       language={locale}
     >
-      <Page size="A4" style={m.page}>
-        <View fixed style={m.sidebarBackdrop} />
-        <ModernSidebarRunningHead cv={cv} />
+      <ModernStylesContext.Provider value={m}>
+        <Page size="A4" style={m.page}>
+          <View fixed style={m.sidebarBackdrop} />
+          <ModernSidebarRunningHead cv={cv} />
 
-        {/* The main column comes first in the document so its text, starting with the name, is what
-            a parser reads first; `row-reverse` still draws the sidebar on the left. */}
-        <View style={m.columns}>
-          <View style={m.main}>
-            <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
-            {orderedSections.map((key) => (
-              <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
-            ))}
+          {/* The main column comes first in the document so its text, starting with the name, is what
+              a parser reads first; `row-reverse` still draws the sidebar on the left. */}
+          <View style={m.columns}>
+            <View style={m.main}>
+              <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
+              {orderedSections.map((key) => (
+                <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
+              ))}
+            </View>
+            <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
           </View>
-          <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
-        </View>
 
-        <View fixed style={m.footer}>
-          <Text style={m.footerText}>{`${cv.basics.name} · CV`}</Text>
-          <Text style={m.footerText} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
-        </View>
-        <Text
-          fixed
-          style={m.footerGenerated}
-          render={({ pageNumber, totalPages }) =>
-            pageNumber !== totalPages ? null : (
-              <>
-                {footer.prefix}
-                <Link src={footer.url} style={m.footerLink}>
-                  {footer.url}
-                </Link>
-                {footer.suffix}
-              </>
-            )
-          }
-        />
-      </Page>
+          <View fixed style={m.footer}>
+            <Text style={m.footerText}>{`${cv.basics.name} · CV`}</Text>
+            <Text style={m.footerText} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+          </View>
+          <Text
+            fixed
+            style={m.footerGenerated}
+            render={({ pageNumber, totalPages }) =>
+              pageNumber !== totalPages ? null : (
+                <>
+                  {footer.prefix}
+                  <Link src={footer.url} style={m.footerLink}>
+                    {footer.url}
+                  </Link>
+                  {footer.suffix}
+                </>
+              )
+            }
+          />
+        </Page>
+      </ModernStylesContext.Provider>
     </Document>
   )
 }

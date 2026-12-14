@@ -7,6 +7,7 @@ import { AdminShareRoute } from './routes/AdminRoute'
 import { AdminDashboardRoute } from './routes/AdminDashboardRoute'
 import { AdminEditorRoute } from './routes/AdminEditorRoute'
 import { AdminBrandingRoute } from './routes/AdminBrandingRoute'
+import { AdminPdfRoute } from './routes/AdminPdfRoute'
 
 /**
  * Lazy so the dev preview's eager `@react-pdf/renderer` import (for `PDFViewer`) cannot be pulled
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
           { path: 'share', element: <AdminShareRoute /> },
           { path: 'editor', element: <AdminEditorRoute /> },
           { path: 'branding', element: <AdminBrandingRoute /> },
+          { path: 'pdf', element: <AdminPdfRoute /> },
         ],
       },
       { path: '*', element: <NotFoundRedirect /> },
