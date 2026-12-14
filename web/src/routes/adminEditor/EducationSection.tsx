@@ -10,6 +10,9 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { SortableRow } from './SortableRow'
 import { DragHandle } from './DragHandle'
+import { EntrySummary } from './EntrySummary'
+import { countPublicFlags, entryBodyClass, entryDetailsClass, entrySummaryClass, formatDateRange } from './entryCard'
+import { SectionTitle } from './SectionTitle'
 
 export function EducationSection(props: {
   education: EducationRow[]
@@ -20,7 +23,7 @@ export function EducationSection(props: {
   rowErrors?: string[]
 }) {
   const { t } = useI18n()
-  const { education, setEducation, publicEducation, setPublicEducation, isMobile, rowErrors } = props
+  const { education, setEducation, publicEducation, setPublicEducation, rowErrors } = props
 
   const [lastAddedId, setLastAddedId] = useState<string | null>(null)
 
@@ -71,9 +74,7 @@ export function EducationSection(props: {
   return (
     <section className="space-y-4 rounded-card border border-line bg-surface p-5">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line bg-surface px-5 py-2 backdrop-blur md:static md:mx-0 md:border-b-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-0">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <GraduationCap className="h-4 w-4 shrink-0" /> {t('education')}
-        </div>
+        <SectionTitle icon={<GraduationCap className="h-4 w-4 shrink-0" />}>{t('education')}</SectionTitle>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -90,17 +91,21 @@ export function EducationSection(props: {
         {education.map((e, idx) => (
           <SortableRow key={e._id} id={e._id}>
           <div id={`education-row-${e._id}`} className="group flex items-start gap-1">
-            <DragHandle className="mt-2.5" />
+            <DragHandle className="mt-5" />
             <details
               id={`education-details-${e._id}`}
-              open={!isMobile}
-              className="min-w-0 flex-1 rounded-field border border-line bg-surface p-3"
+              name="education-entries"
+              className={entryDetailsClass}
             >
-            <summary className="cursor-pointer list-none text-xs font-semibold text-ink-muted md:hidden">
-              <span className="mr-2 inline-block w-3 text-center transition-transform group-open:rotate-90">{'>'}</span>
-              {t('adminEducationItem')} {idx + 1}: {(e.school || e.program || t('adminUntitled')).slice(0, 60)}
+            <summary className={entrySummaryClass}>
+              <EntrySummary
+                title={e.school || e.program || ''}
+                subtitle={[e.degree || e.field || '', formatDateRange(e.start, e.end)].filter(Boolean).join(' · ')}
+                {...countPublicFlags(publicEducation[idx])}
+                error={rowErrors?.[idx]}
+              />
             </summary>
-            <div className="mt-2 space-y-2 md:mt-0">
+            <div className={entryBodyClass}>
               <div className="flex justify-end">
                 <ConfirmButton
                   label={t('adminRemoveEducation')}
@@ -117,9 +122,16 @@ export function EducationSection(props: {
               </div>
               {rowErrors?.[idx] ? <div className="text-[11px] text-critical-soft-ink">{rowErrors[idx]}</div> : null}
               <div className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {t('adminSchool')}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-school-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {t('adminSchool')}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.school)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, school: !x.school } : x)))}
+                    />
+                  </div>
                     <input
                       id={`education-school-${e._id}`}
                       value={e.school}
@@ -127,19 +139,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder={t('adminSchool')}
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.school)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, school: !x.school } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('adminSchoolUrl')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-schoolUrl-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('adminSchoolUrl')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.schoolUrl)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, schoolUrl: !x.schoolUrl } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-schoolUrl-${e._id}`}
                       value={e.schoolUrl ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, schoolUrl: ev.target.value || undefined } : x)))
@@ -147,19 +160,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder="https://school.example"
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.schoolUrl)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, schoolUrl: !x.schoolUrl } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('adminDegree')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-degree-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('adminDegree')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.degree)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, degree: !x.degree } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-degree-${e._id}`}
                       value={e.degree ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, degree: ev.target.value || undefined } : x)))
@@ -167,19 +181,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder={t('adminDegreePlaceholder')}
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.degree)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, degree: !x.degree } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('focus')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-field-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('focus')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.field)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, field: !x.field } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-field-${e._id}`}
                       value={e.field ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, field: ev.target.value || undefined } : x)))
@@ -187,19 +202,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder={t('adminFieldPlaceholder')}
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.field)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, field: !x.field } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('adminProgram')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-program-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('adminProgram')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.program)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, program: !x.program } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-program-${e._id}`}
                       value={e.program ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, program: ev.target.value || undefined } : x)))
@@ -207,19 +223,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder={t('adminProgram')}
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.program)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, program: !x.program } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('location')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-location-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('location')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.location)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, location: !x.location } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-location-${e._id}`}
                       value={e.location ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, location: ev.target.value || undefined } : x)))
@@ -227,19 +244,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder={t('adminLocationPlaceholder')}
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.location)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, location: !x.location } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('adminStart')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-start-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('adminStart')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.start)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, start: !x.start } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-start-${e._id}`}
                       value={e.start ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, start: ev.target.value || undefined } : x)))
@@ -247,19 +265,20 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder="2020-09"
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.start)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, start: !x.start } : x)))}
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                  <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                    {`${t('adminEnd')} (${t('adminOptional')})`}
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-7 items-center justify-between gap-2">
+                    <label htmlFor={`education-end-${e._id}`} className="text-xs font-medium text-ink-muted">
+                      {`${t('adminEnd')} (${t('adminOptional')})`}
+                    </label>
+                    <ToggleButton
+                      pressed={Boolean(publicEducation[idx]?.end)}
+                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, end: !x.end } : x)))}
+                    />
+                  </div>
                     <input
+                      id={`education-end-${e._id}`}
                       value={e.end ?? ''}
                       onChange={(ev) =>
                         setEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, end: ev.target.value || undefined } : x)))
@@ -267,13 +286,6 @@ export function EducationSection(props: {
                       className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                       placeholder="2024-06"
                     />
-                  </label>
-                  <div className="pt-5">
-                    <ToggleButton
-                      pressed={Boolean(publicEducation[idx]?.end)}
-                      onClick={() => setPublicEducation((cur) => cur.map((x, i) => (i === idx ? { ...x, end: !x.end } : x)))}
-                    />
-                  </div>
                 </div>
 
                 <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">

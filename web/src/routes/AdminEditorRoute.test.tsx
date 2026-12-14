@@ -158,6 +158,15 @@ afterEach(() => {
   mountedContainer = null
 })
 
+/** The CV language currently being edited, read from the header's language buttons. */
+function activeCvLocale() {
+  return document.querySelector<HTMLButtonElement>('button[data-locale][aria-pressed="true"]')?.dataset.locale
+}
+
+function pickCvLocale(code: string) {
+  document.querySelector<HTMLButtonElement>(`button[data-locale="${code}"]`)?.click()
+}
+
 describe('AdminEditorRoute', () => {
   it('initializes from the current UI locale; changing CV locale does not change interface language', async () => {
     renderRoute()
@@ -166,18 +175,16 @@ describe('AdminEditorRoute', () => {
     expect(document.body.textContent).toContain(deMessages.adminEditCv)
     expect(document.documentElement.lang).toBe('de')
 
-    const localeSelect = document.getElementById('admin-editor-locale-select') as HTMLSelectElement
-    expect(localeSelect.value).toBe('de')
+        expect(activeCvLocale()).toBe('de')
 
     await act(async () => {
-      localeSelect.value = 'hu'
-      localeSelect.dispatchEvent(new Event('change', { bubbles: true }))
+      pickCvLocale('hu')
     })
     await flushEffects()
 
     expect(document.body.textContent).toContain(deMessages.adminEditCv)
     expect(document.documentElement.lang).toBe('de')
-    expect(localeSelect.value).toBe('hu')
+    expect(activeCvLocale()).toBe('hu')
 
     const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>
     expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/manage/profile/private?locale=hu'))).toBe(true)
@@ -187,14 +194,12 @@ describe('AdminEditorRoute', () => {
     renderRoute()
     await flushEffects()
 
-    const localeSelect = document.getElementById('admin-editor-locale-select') as HTMLSelectElement
-    await act(async () => {
-      localeSelect.value = 'hu'
-      localeSelect.dispatchEvent(new Event('change', { bubbles: true }))
+        await act(async () => {
+      pickCvLocale('hu')
     })
     await flushEffects()
 
-    expect(localeSelect.value).toBe('hu')
+    expect(activeCvLocale()).toBe('hu')
     expect(document.documentElement.lang).toBe('de')
 
     const langButton = document.querySelector(
@@ -216,7 +221,7 @@ describe('AdminEditorRoute', () => {
 
     expect(document.documentElement.lang).toBe('hu')
     expect(document.body.textContent).toContain(huMessages.adminEditCv)
-    expect((document.getElementById('admin-editor-locale-select') as HTMLSelectElement).value).toBe('hu')
+    expect(activeCvLocale()).toBe('hu')
   })
 
   it('keeps profile image visible across locale switches when image exists globally', async () => {
@@ -259,10 +264,8 @@ describe('AdminEditorRoute', () => {
     const initialPreview = document.querySelector('canvas[aria-label]')
     expect(initialPreview).toBeTruthy()
 
-    const localeSelect = document.getElementById('admin-editor-locale-select') as HTMLSelectElement
-    await act(async () => {
-      localeSelect.value = 'hu'
-      localeSelect.dispatchEvent(new Event('change', { bubbles: true }))
+        await act(async () => {
+      pickCvLocale('hu')
     })
     await flushEffects()
 
@@ -309,10 +312,8 @@ describe('AdminEditorRoute', () => {
     const initialPreview = document.querySelector('canvas[aria-label]')
     expect(initialPreview).toBeNull()
 
-    const localeSelect = document.getElementById('admin-editor-locale-select') as HTMLSelectElement
-    await act(async () => {
-      localeSelect.value = 'hu'
-      localeSelect.dispatchEvent(new Event('change', { bubbles: true }))
+        await act(async () => {
+      pickCvLocale('hu')
     })
     await flushEffects()
 

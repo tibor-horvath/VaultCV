@@ -4,6 +4,7 @@ import type { LinkRow, PublicBasicsFlags } from './types'
 import { ProfileImageUpload } from './ProfileImageUpload'
 import { useI18n } from '../../lib/i18n'
 import { LinksSection } from './LinksSection'
+import { SectionTitle } from './SectionTitle'
 
 export function BasicsSection(props: {
   basicsName: string
@@ -60,15 +61,17 @@ export function BasicsSection(props: {
   return (
     <section className="space-y-4 rounded-card border border-line bg-surface p-5">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line bg-surface px-5 py-2 backdrop-blur md:static md:mx-0 md:border-b-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-0">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <IdCard className="h-4 w-4 shrink-0" /> {t('adminBasics')}
-        </div>
+        <SectionTitle icon={<IdCard className="h-4 w-4 shrink-0" />}>{t('adminBasics')}</SectionTitle>
         <div className="text-[11px] font-semibold text-ink-subtle">{t('adminPerFieldPublicToggle')}</div>
       </div>
       <div className="grid grid-cols-1 gap-3">
-        <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-          <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-            {t('adminName')}
+        <div className="flex flex-col gap-1">
+          <div className="flex min-h-7 items-center justify-between gap-2">
+            <label htmlFor="basics-name" className="text-xs font-medium text-ink-muted">
+              {t('adminName')}
+            </label>
+            <ToggleButton pressed={publicBasics.name} onClick={() => setPublicBasics((cur) => ({ ...cur, name: !cur.name }))} />
+          </div>
             <input
               id="basics-name"
               value={basicsName}
@@ -79,15 +82,18 @@ export function BasicsSection(props: {
             {publicBasicsErrors?.name ? (
               <div className="text-[11px] text-critical-soft-ink">{publicBasicsErrors.name}</div>
             ) : null}
-          </label>
-          <div className="pt-5">
-            <ToggleButton pressed={publicBasics.name} onClick={() => setPublicBasics((cur) => ({ ...cur, name: !cur.name }))} />
-          </div>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-          <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-            {t('adminHeadline')}
+        <div className="flex flex-col gap-1">
+          <div className="flex min-h-7 items-center justify-between gap-2">
+            <label htmlFor="basics-headline" className="text-xs font-medium text-ink-muted">
+              {t('adminHeadline')}
+            </label>
+            <ToggleButton
+              pressed={publicBasics.headline}
+              onClick={() => setPublicBasics((cur) => ({ ...cur, headline: !cur.headline }))}
+            />
+          </div>
             <input
               id="basics-headline"
               value={basicsHeadline}
@@ -98,13 +104,6 @@ export function BasicsSection(props: {
             {publicBasicsErrors?.headline ? (
               <div className="text-[11px] text-critical-soft-ink">{publicBasicsErrors.headline}</div>
             ) : null}
-          </label>
-          <div className="pt-5">
-            <ToggleButton
-              pressed={publicBasics.headline}
-              onClick={() => setPublicBasics((cur) => ({ ...cur, headline: !cur.headline }))}
-            />
-          </div>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-2">
@@ -131,9 +130,16 @@ export function BasicsSection(props: {
           </label>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-          <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-            {t('location')}
+        <div className="flex flex-col gap-1">
+          <div className="flex min-h-7 items-center justify-between gap-2">
+            <label htmlFor="basics-location" className="text-xs font-medium text-ink-muted">
+              {t('location')}
+            </label>
+            <ToggleButton
+              pressed={publicBasics.location}
+              onClick={() => setPublicBasics((cur) => ({ ...cur, location: !cur.location }))}
+            />
+          </div>
             <input
               id="basics-location"
               value={basicsLocation}
@@ -144,18 +150,18 @@ export function BasicsSection(props: {
             {publicBasicsErrors?.location ? (
               <div className="text-[11px] text-critical-soft-ink">{publicBasicsErrors.location}</div>
             ) : null}
-          </label>
-          <div className="pt-5">
-            <ToggleButton
-              pressed={publicBasics.location}
-              onClick={() => setPublicBasics((cur) => ({ ...cur, location: !cur.location }))}
-            />
-          </div>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-          <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-            {t('adminSummary')}
+        <div className="flex flex-col gap-1">
+          <div className="flex min-h-7 items-center justify-between gap-2">
+            <label htmlFor="basics-summary" className="text-xs font-medium text-ink-muted">
+              {t('adminSummary')}
+            </label>
+            <ToggleButton
+              pressed={publicBasics.summary}
+              onClick={() => setPublicBasics((cur) => ({ ...cur, summary: !cur.summary }))}
+            />
+          </div>
             <textarea
               id="basics-summary"
               rows={5}
@@ -167,18 +173,18 @@ export function BasicsSection(props: {
             {publicBasicsErrors?.summary ? (
               <div className="text-[11px] text-critical-soft-ink">{publicBasicsErrors.summary}</div>
             ) : null}
-          </label>
-          <div className="pt-5">
-            <ToggleButton
-              pressed={publicBasics.summary}
-              onClick={() => setPublicBasics((cur) => ({ ...cur, summary: !cur.summary }))}
-            />
-          </div>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-          <div className="flex flex-col gap-2 text-xs font-medium text-ink-muted">
+        <div className="flex flex-col gap-2 text-xs font-medium text-ink-muted">
+          <div className="flex min-h-7 items-center justify-between gap-2">
             {t('adminProfilePhoto')}
+            <ToggleButton
+              pressed={publicBasics.photo}
+              onClick={() => setPublicBasics((cur) => ({ ...cur, photo: !cur.photo }))}
+              title={t('adminShowPhotoOnPublicProfile')}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
             <ProfileImageUpload hasProfileImage={hasProfileImage} onChange={onProfileImageChange} />
             <label className="flex flex-col gap-1">
               {t('adminPhotoAltText')}
@@ -194,13 +200,6 @@ export function BasicsSection(props: {
                 <div className="text-[11px] text-critical-soft-ink">{publicBasicsErrors.photo}</div>
               ) : null}
             </label>
-          </div>
-          <div className="pt-5">
-            <ToggleButton
-              pressed={publicBasics.photo}
-              onClick={() => setPublicBasics((cur) => ({ ...cur, photo: !cur.photo }))}
-              title={t('adminShowPhotoOnPublicProfile')}
-            />
           </div>
         </div>
 

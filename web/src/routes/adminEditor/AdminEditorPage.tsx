@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ExternalLink, KeyRound, LoaderCircle, Save, Shield } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { CollapsibleSection } from './CollapsibleSection'
+import { PublicPreviewPanel } from './PublicPreviewPanel'
 import { LoadingSpinner } from '../../components/LoadingSpinner'
 import { useLoadingIndicator } from '../../lib/loadingIndicator'
 import { AdminEditorHeader } from './AdminEditorHeader'
@@ -12,7 +14,7 @@ import { ProjectsSection } from './ProjectsSection'
 import { HobbiesInterestsSection } from './HobbiesInterestsSection'
 import { HonorsAwardsSection } from './HonorsAwardsSection'
 import { SkillsLanguagesSection } from './SkillsLanguagesSection'
-import { SectionOrderSidebar } from './SectionOrderSidebar'
+import { SectionOrderSidebar, type SectionStatus } from './SectionOrderSidebar'
 import { SectionOrderSheet } from './SectionOrderSheet'
 import type { SectionKey } from '../../lib/sectionOrder'
 import type {
@@ -30,6 +32,50 @@ import type {
   PublicProjectFlags,
   PublicSectionsFlags,
 } from './types'
+
+const COLLAPSED_SECTIONS_STORAGE_KEY = 'vaultcv.adminEditor.collapsedSections'
+/** First visit: everything but Basics starts collapsed, so the page opens as a short overview. */
+const DEFAULT_COLLAPSED_SECTIONS = ['credentials', 'skillsLanguages', 'experience', 'projects', 'education', 'hobbiesInterests', 'honorsAwards']
+
+function readCollapsedSections(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(COLLAPSED_SECTIONS_STORAGE_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    if (Array.isArray(parsed)) return new Set(parsed.filter((x): x is string => typeof x === 'string'))
+  } catch {
+    // Storage can be unavailable (private mode) or hold junk; fall back to the default.
+  }
+  return new Set(DEFAULT_COLLAPSED_SECTIONS)
+}
+
+function writeCollapsedSections(keys: Set<string>) {
+  try {
+    window.localStorage.setItem(COLLAPSED_SECTIONS_STORAGE_KEY, JSON.stringify([...keys]))
+  } catch {
+    // Not remembering the layout is harmless.
+  }
+}
+
+const PREVIEW_OPEN_STORAGE_KEY = 'vaultcv.adminEditor.previewOpen'
+
+/** The preview starts open where there is room for it beside the form, and closed where it would cover the form. */
+function readPreviewOpen(): boolean {
+  try {
+    const stored = window.localStorage.getItem(PREVIEW_OPEN_STORAGE_KEY)
+    if (stored === '1' || stored === '0') return stored === '1'
+  } catch {
+    // Fall through to the screen-size default.
+  }
+  return typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1280px)').matches
+}
+
+function writePreviewOpen(open: boolean) {
+  try {
+    window.localStorage.setItem(PREVIEW_OPEN_STORAGE_KEY, open ? '1' : '0')
+  } catch {
+    // Not remembering the choice is harmless.
+  }
+}
 
 export type ClientPrincipal = {
   userDetails?: string
@@ -49,6 +95,7 @@ export function AdminEditorPage(props: {
   onAddLocale: (nextLocale: string) => void
   isLocaleEnabled: boolean
   onToggleLocaleEnabled: (enabled: boolean) => void
+  disabledLocales?: string[]
 
   hasUnsavedChanges: boolean
   loading: boolean
@@ -124,8 +171,34 @@ export function AdminEditorPage(props: {
 
   isMobile: boolean
   onSave: () => void
+  onDiscard?: () => void
+  publicPreviewPayload?: Record<string, unknown>
 }) {
   const [isReorderSheetOpen, setIsReorderSheetOpen] = useState(false)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(readPreviewOpen)
+  const setPreviewOpen = useCallback((open: boolean) => {
+    setIsPreviewOpen(open)
+    writePreviewOpen(open)
+  }, [])
+  const closePreview = useCallback(() => setPreviewOpen(false), [setPreviewOpen])
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(readCollapsedSections)
+  const setSectionCollapsed = useCallback((key: string, collapsed: boolean) => {
+    setCollapsedSections((cur) => {
+      if (cur.has(key) === collapsed) return cur
+      const next = new Set(cur)
+      if (collapsed) next.add(key)
+      else next.delete(key)
+      writeCollapsedSections(next)
+      return next
+    })
+  }, [])
+  const collapseProps = (key: string) => ({
+    sectionKey: key,
+    // A section with something to fix never stays collapsed, so the error is always in view.
+    collapsed: collapsedSections.has(key) && !sectionStatus[key as keyof typeof sectionStatus]?.errors,
+    onToggle: () => setSectionCollapsed(key, !collapsedSections.has(key)),
+    onExpand: () => setSectionCollapsed(key, false),
+  })
 
   const {
     t,
@@ -139,6 +212,7 @@ export function AdminEditorPage(props: {
     onAddLocale,
     isLocaleEnabled,
     onToggleLocaleEnabled,
+    disabledLocales,
     hasUnsavedChanges,
     loading,
     saving,
@@ -204,13 +278,15 @@ export function AdminEditorPage(props: {
     awardRowErrors,
     isMobile,
     onSave,
+    onDiscard,
+    publicPreviewPayload,
   } = props
 
   function renderOrderedSection(key: SectionKey) {
     switch (key) {
       case 'skillsLanguages':
         return (
-          <div key="skillsLanguages" data-section="skillsLanguages">
+          <CollapsibleSection key="skillsLanguages" {...collapseProps('skillsLanguages')}>
             <SkillsLanguagesSection
               skills={skills}
               setSkills={setSkills}
@@ -220,22 +296,22 @@ export function AdminEditorPage(props: {
               setPublicSections={setPublicSections}
               sectionErrors={sectionErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'credentials':
         return (
-          <div key="credentials" data-section="credentials">
+          <CollapsibleSection key="credentials" {...collapseProps('credentials')}>
             <CredentialsSection
               credentials={credentials}
               setCredentials={setCredentials}
               isMobile={isMobile}
               rowErrors={credentialRowErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'experience':
         return (
-          <div key="experience" data-section="experience">
+          <CollapsibleSection key="experience" {...collapseProps('experience')}>
             <ExperienceSection
               experience={experience}
               setExperience={setExperience}
@@ -244,11 +320,11 @@ export function AdminEditorPage(props: {
               isMobile={isMobile}
               rowErrors={experienceRowErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'education':
         return (
-          <div key="education" data-section="education">
+          <CollapsibleSection key="education" {...collapseProps('education')}>
             <EducationSection
               education={education}
               setEducation={setEducation}
@@ -257,11 +333,11 @@ export function AdminEditorPage(props: {
               isMobile={isMobile}
               rowErrors={educationRowErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'projects':
         return (
-          <div key="projects" data-section="projects">
+          <CollapsibleSection key="projects" {...collapseProps('projects')}>
             <ProjectsSection
               projects={projects}
               setProjects={setProjects}
@@ -272,11 +348,11 @@ export function AdminEditorPage(props: {
               openSource={openSource}
               setOpenSource={setOpenSource}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'hobbiesInterests':
         return (
-          <div key="hobbiesInterests" data-section="hobbiesInterests">
+          <CollapsibleSection key="hobbiesInterests" {...collapseProps('hobbiesInterests')}>
             <HobbiesInterestsSection
               hobbiesInterests={hobbiesInterests}
               setHobbiesInterests={setHobbiesInterests}
@@ -284,11 +360,11 @@ export function AdminEditorPage(props: {
               setPublicSections={setPublicSections}
               sectionErrors={sectionErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       case 'honorsAwards':
         return (
-          <div key="honorsAwards" data-section="honorsAwards">
+          <CollapsibleSection key="honorsAwards" {...collapseProps('honorsAwards')}>
             <HonorsAwardsSection
               awards={awards}
               setAwards={setAwards}
@@ -298,11 +374,35 @@ export function AdminEditorPage(props: {
               rowErrors={awardRowErrors}
               sectionErrors={sectionErrors}
             />
-          </div>
+          </CollapsibleSection>
         )
       default:
         return null
     }
+  }
+
+  const countErrors = (errors?: string[]) => (errors ?? []).filter(Boolean).length
+  const sectionStatus: Record<SectionKey | 'basics', SectionStatus> = {
+    basics: { errors: Object.keys(publicBasicsErrors).length + countErrors(linkRowErrors) },
+    credentials: { count: credentials.length, errors: countErrors(credentialRowErrors) },
+    skillsLanguages: {
+      count: skills.length + languages.length,
+      errors: (sectionErrors.skills ? 1 : 0) + (sectionErrors.languages ? 1 : 0),
+      hidden: !publicSections.skills && !publicSections.languages,
+    },
+    experience: { count: experience.length, errors: countErrors(experienceRowErrors) },
+    projects: { count: projects.length, errors: countErrors(projectRowErrors) },
+    education: { count: education.length, errors: countErrors(educationRowErrors) },
+    hobbiesInterests: {
+      count: hobbiesInterests.length,
+      errors: sectionErrors.hobbiesInterests ? 1 : 0,
+      hidden: !publicSections.hobbiesInterests,
+    },
+    honorsAwards: {
+      count: awards.length,
+      errors: countErrors(awardRowErrors) + (sectionErrors.honorsAwards ? 1 : 0),
+      hidden: !publicSections.honorsAwards,
+    },
   }
 
   const showSessionLoader = useLoadingIndicator(meLoading)
@@ -377,7 +477,7 @@ export function AdminEditorPage(props: {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6 pb-28 pt-8 lg:pl-52 md:pb-10">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 pb-28 md:pb-10">
       <AdminEditorHeader
         locale={locale}
         locales={locales}
@@ -386,120 +486,132 @@ export function AdminEditorPage(props: {
         onAddLocale={onAddLocale}
         isLocaleEnabled={isLocaleEnabled}
         onToggleLocaleEnabled={onToggleLocaleEnabled}
+        disabledLocales={disabledLocales}
         hasUnsavedChanges={hasUnsavedChanges}
         loading={loading}
         saving={saving}
         signedInEmail={me.userDetails}
         onSave={onSave}
+        onDiscard={onDiscard}
+        previewOpen={Boolean(publicPreviewPayload) && isPreviewOpen}
+        onTogglePreview={publicPreviewPayload ? () => setPreviewOpen(!isPreviewOpen) : undefined}
         onOpenReorderSheet={() => setIsReorderSheetOpen(true)}
       />
 
-      {error ? (
-        <div
-          ref={errorBannerRef}
-          tabIndex={-1}
-          role="alert"
-          aria-live="assertive"
-          className="rounded-field border border-critical/25 bg-critical-soft px-4 py-3 text-sm text-critical-soft-ink outline-none"
-        >
-          {error}
-        </div>
-      ) : null}
-      {status ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-field border border-positive/25 bg-positive-soft px-4 py-3 text-sm text-positive-soft-ink"
-        >
-          {status}
-        </div>
-      ) : null}
-      {saving ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink-muted"
-        >
-          <span className="inline-flex items-center gap-2">
-            <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" /> {t('adminSavingProfile')}
-          </span>
-        </div>
-      ) : null}
-      {loading && !hasLoadedOnce ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink-muted"
-        >
-          <span className="inline-flex items-center gap-2">
-            <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" /> {t('adminLoadingProfileEditor')}
-          </span>
-        </div>
-      ) : null}
+      <div className="lg:flex lg:items-start lg:gap-6">
+        <SectionOrderSidebar
+          sectionOrder={sectionOrder}
+          setSectionOrder={setSectionOrder}
+          status={sectionStatus}
+          onSelect={(key) => setSectionCollapsed(key, false)}
+        />
+        <div className="min-w-0 flex-1 space-y-6">
+          {error ? (
+            <div
+              ref={errorBannerRef}
+              tabIndex={-1}
+              role="alert"
+              aria-live="assertive"
+              className="rounded-field border border-critical/25 bg-critical-soft px-4 py-3 text-sm text-critical-soft-ink outline-none"
+            >
+              {error}
+            </div>
+          ) : null}
+          {status ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-field border border-positive/25 bg-positive-soft px-4 py-3 text-sm text-positive-soft-ink"
+            >
+              {status}
+            </div>
+          ) : null}
+          {saving ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink-muted"
+            >
+              <span className="inline-flex items-center gap-2">
+                <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" /> {t('adminSavingProfile')}
+              </span>
+            </div>
+          ) : null}
+          {loading && !hasLoadedOnce ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink-muted"
+            >
+              <span className="inline-flex items-center gap-2">
+                <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" /> {t('adminLoadingProfileEditor')}
+              </span>
+            </div>
+          ) : null}
 
-      {!hasLoadedOnce ? null : (
-        <div className="space-y-6">
-          <div data-section="basics" className="scroll-mt-24">
-            <BasicsSection
-              basicsName={basicsName}
-              setBasicsName={setBasicsName}
-              basicsHeadline={basicsHeadline}
-              setBasicsHeadline={setBasicsHeadline}
-              basicsEmail={basicsEmail}
-              setBasicsEmail={setBasicsEmail}
-              basicsMobile={basicsMobile}
-              setBasicsMobile={setBasicsMobile}
-              basicsLocation={basicsLocation}
-              setBasicsLocation={setBasicsLocation}
-              basicsSummary={basicsSummary}
-              setBasicsSummary={setBasicsSummary}
-              basicsPhotoAlt={basicsPhotoAlt}
-              setBasicsPhotoAlt={setBasicsPhotoAlt}
-              hasProfileImage={hasProfileImage}
-              onProfileImageChange={setHasProfileImage}
-              publicBasics={publicBasics}
-              setPublicBasics={setPublicBasics}
-              publicBasicsErrors={publicBasicsErrors}
-              links={links}
-              setLinks={setLinks}
-              isMobile={isMobile}
-              linkRowErrors={linkRowErrors}
-            />
-          </div>
+          {!hasLoadedOnce ? null : (
+            <div className="space-y-6">
+              <CollapsibleSection {...collapseProps('basics')}>
+                <BasicsSection
+                  basicsName={basicsName}
+                  setBasicsName={setBasicsName}
+                  basicsHeadline={basicsHeadline}
+                  setBasicsHeadline={setBasicsHeadline}
+                  basicsEmail={basicsEmail}
+                  setBasicsEmail={setBasicsEmail}
+                  basicsMobile={basicsMobile}
+                  setBasicsMobile={setBasicsMobile}
+                  basicsLocation={basicsLocation}
+                  setBasicsLocation={setBasicsLocation}
+                  basicsSummary={basicsSummary}
+                  setBasicsSummary={setBasicsSummary}
+                  basicsPhotoAlt={basicsPhotoAlt}
+                  setBasicsPhotoAlt={setBasicsPhotoAlt}
+                  hasProfileImage={hasProfileImage}
+                  onProfileImageChange={setHasProfileImage}
+                  publicBasics={publicBasics}
+                  setPublicBasics={setPublicBasics}
+                  publicBasicsErrors={publicBasicsErrors}
+                  links={links}
+                  setLinks={setLinks}
+                  isMobile={isMobile}
+                  linkRowErrors={linkRowErrors}
+                />
+              </CollapsibleSection>
 
-          {sectionOrder.map((key) => renderOrderedSection(key))}
+              {sectionOrder.map((key) => renderOrderedSection(key))}
+            </div>
+          )}
         </div>
-      )}
+        {publicPreviewPayload && isPreviewOpen && hasLoadedOnce ? (
+          <PublicPreviewPanel payload={publicPreviewPayload} locale={locale} onClose={closePreview} />
+        ) : null}
+      </div>
 
       {hasLoadedOnce ? (
         <>
-          <div className="fixed bottom-6 right-6 z-40 hidden md:block">
-            <button
-              type="button"
-              disabled={loading || saving}
-              onClick={onSave}
-              className="inline-flex items-center gap-2 rounded-card bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-raised ring-1 ring-line/10 transition hover:bg-accent-hover disabled:opacity-55"
-            >
-              {saving ? <LoaderCircle className="h-4 w-4 shrink-0 motion-safe:animate-spin" /> : <Save className="h-4 w-4 shrink-0" />}
-              {saving ? t('adminSaving') : t('adminSave')}
-            </button>
-          </div>
-
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-            <button
-              type="button"
-              disabled={loading || saving}
-              onClick={onSave}
-              className="vc-focusable inline-flex h-11 w-full items-center justify-center gap-2 rounded-field bg-accent px-4 text-sm font-semibold text-accent-ink shadow-card hover:bg-accent-hover active:translate-y-px disabled:pointer-events-none disabled:opacity-55"
-            >
-              {saving ? <LoaderCircle className="h-4 w-4 shrink-0 motion-safe:animate-spin" /> : <Save className="h-4 w-4 shrink-0" />}
-              {saving ? t('adminSaving') : t('adminSave')}
-            </button>
+            <div className="flex items-center gap-3">
+              <span
+                role="status"
+                className={`min-w-0 flex-1 truncate text-xs font-medium ${hasUnsavedChanges ? 'text-caution-soft-ink' : 'text-positive-soft-ink'}`}
+              >
+                {hasUnsavedChanges ? t('adminUnsavedChanges') : t('adminAllChangesSaved')}
+              </span>
+              <button
+                type="button"
+                disabled={loading || saving}
+                onClick={onSave}
+                className="vc-focusable inline-flex h-11 items-center justify-center gap-2 rounded-field bg-accent px-6 text-sm font-semibold text-accent-ink shadow-card hover:bg-accent-hover active:translate-y-px disabled:pointer-events-none disabled:opacity-55"
+              >
+                {saving ? <LoaderCircle className="h-4 w-4 shrink-0 motion-safe:animate-spin" /> : <Save className="h-4 w-4 shrink-0" />}
+                {saving ? t('adminSaving') : t('adminSave')}
+              </button>
+            </div>
           </div>
         </>
       ) : null}
 
-      <SectionOrderSidebar sectionOrder={sectionOrder} setSectionOrder={setSectionOrder} />
       <SectionOrderSheet
         isOpen={isReorderSheetOpen}
         onClose={() => setIsReorderSheetOpen(false)}

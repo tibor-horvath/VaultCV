@@ -25,6 +25,7 @@ import {
   safeJsonParse,
 } from './utils'
 import { normalizeSectionOrder } from '../../lib/sectionOrder'
+import { buildPublicPayload, type PublicPayloadInput } from './publicPayload'
 import { emptyOpenSourceDraft, isValidGithubLogin, parseOpenSourceDraft, serializeOpenSource } from './openSourceDraft'
 import type { SectionKey } from '../../lib/sectionOrder'
 import type { PrivateValidation, PublicValidation } from './editorRouteUtils'
@@ -92,6 +93,8 @@ export function useAdminEditorProfile(params: {
 
   const [hasProfileImage, setHasProfileImage] = useState(false)
   const [isLocaleEnabled, setIsLocaleEnabled] = useState(true)
+  /** Locales hidden from the public CV, as last read from or written to the server. */
+  const [disabledLocales, setDisabledLocales] = useState<string[]>([])
   const [publicBasics, setPublicBasics] = useState<PublicBasicsFlags>({
     name: false,
     headline: false,
@@ -337,6 +340,7 @@ export function useAdminEditorProfile(params: {
       const visibilityBody = visibilityBodyResult.value
       const disabledLocales: string[] = Array.isArray(visibilityBody?.disabledLocales) ? (visibilityBody.disabledLocales as string[]) : []
       const isLocaleDisabled = disabledLocales.includes(locale)
+      setDisabledLocales(disabledLocales)
 
       // Determine the initial enabled state for this locale:
       // - locale is in disabledLocales → disabled regardless of blob state
@@ -640,6 +644,13 @@ export function useAdminEditorProfile(params: {
     }
   }
 
+  /** Throws away unsaved edits by reloading the saved CV for the current locale. */
+  function discard() {
+    if (!isDirty) return
+    if (!window.confirm(t('adminDiscardConfirm'))) return
+    void load()
+  }
+
   function handleLocaleChange(nextLocale: string) {
     if (nextLocale === locale) return
     if (isDirty) {
@@ -850,6 +861,59 @@ export function useAdminEditorProfile(params: {
     previousAwardsRef.current = awards
   }, [awards])
 
+  const publicPayloadInput: PublicPayloadInput = useMemo(
+    () => ({
+      basics: {
+        name: basicsName,
+        headline: basicsHeadline,
+        location: basicsLocation,
+        summary: basicsSummary,
+        photoAlt: basicsPhotoAlt,
+      },
+      hasProfileImage,
+      publicBasics,
+      skills,
+      languages,
+      hobbiesInterests,
+      awards,
+      publicSections,
+      sectionOrder,
+      links,
+      credentials,
+      experience,
+      publicExperience,
+      education,
+      publicEducation,
+      projects,
+      publicProjects,
+    }),
+    [
+      basicsName,
+      basicsHeadline,
+      basicsLocation,
+      basicsSummary,
+      basicsPhotoAlt,
+      hasProfileImage,
+      publicBasics,
+      skills,
+      languages,
+      hobbiesInterests,
+      awards,
+      publicSections,
+      sectionOrder,
+      links,
+      credentials,
+      experience,
+      publicExperience,
+      education,
+      publicEducation,
+      projects,
+      publicProjects,
+    ],
+  )
+  /** What the public CV would show if the draft were saved now; the editor's preview renders it. */
+  const publicPreviewPayload = useMemo(() => buildPublicPayload(publicPayloadInput), [publicPayloadInput])
+
   async function save() {
     setIsSaving(true)
     setLoading(true)
@@ -1024,7 +1088,6 @@ export function useAdminEditorProfile(params: {
 
       const privateJson = JSON.stringify(next, null, 2)
 
-      const publicNext: Record<string, unknown> = {}
       const nextBasics = asObject(next.basics)
       const nextSkills = asStringArray(next.skills)
       const nextLanguages = asStringArray(next.languages)
@@ -1122,103 +1185,7 @@ export function useAdminEditorProfile(params: {
         return
       }
 
-      const publicBasicsObj: Record<string, unknown> = {}
-      if (publicBasics.name) publicBasicsObj.name = asString(nextBasics.name)
-      if (publicBasics.headline) publicBasicsObj.headline = asString(nextBasics.headline)
-      if (publicBasics.location && asString(nextBasics.location).trim()) publicBasicsObj.location = asString(nextBasics.location).trim()
-      if (publicBasics.summary && asString(nextBasics.summary).trim()) publicBasicsObj.summary = asString(nextBasics.summary).trim()
-      if (publicBasics.photo && asString(nextBasics.photoAlt).trim()) publicBasicsObj.photoAlt = asString(nextBasics.photoAlt).trim()
-      if (publicBasics.photo && hasProfileImage) publicBasicsObj.photoUrl = '/api/public-profile/image'
-      if (Object.keys(publicBasicsObj).length) publicNext.basics = publicBasicsObj
-
-      if (publicSections.skills) publicNext.skills = nextSkills
-      if (publicSections.languages) publicNext.languages = nextLanguages
-      if (publicSections.hobbiesInterests) publicNext.hobbiesInterests = nextHobbies
-      if (publicSections.honorsAwards && nextAwardsOut.length) publicNext.awards = nextAwardsOut
-      publicNext.sectionOrder = sectionOrder
-
-      const publicLinksOut = links
-        .map((l) => {
-          if (!l.isPublic) return null
-          const label = (l.label ?? '').trim()
-          const url = (l.url ?? '').trim()
-          if (!label || !url) return null
-          return { label, url }
-        })
-        .filter(Boolean)
-      if (publicLinksOut.length) publicNext.links = publicLinksOut
-
-      const publicCredOut = credentials
-        .map((c) => {
-          if (!c.isPublic) return null
-          const issuer = (c.issuer ?? '').trim()
-          const label = (c.label ?? '').trim()
-          const url = (c.url ?? '').trim()
-          if (!issuer || !label) return null
-          return url ? { issuer, label, url } : { issuer, label }
-        })
-        .filter(Boolean)
-      if (publicCredOut.length) publicNext.credentials = publicCredOut
-
-      const publicExpOut = experience
-        .map((e, idx) => {
-          const flags = publicExperience[idx]
-          if (!flags) return null
-          if (!flags.company || !flags.role || !flags.start) return null
-          const company = (e.company ?? '').trim()
-          const role = (e.role ?? '').trim()
-          const start = (e.start ?? '').trim()
-          if (!company || !role || !start) return null
-          const out: Record<string, unknown> = { company, role, start }
-          if (flags.end && (e.end ?? '').trim()) out.end = (e.end ?? '').trim()
-          if (flags.location && (e.location ?? '').trim()) out.location = (e.location ?? '').trim()
-          if (flags.links) {
-            const links = (e.links ?? [])
-              .map((link) => ({ label: (link.label ?? '').trim(), url: (link.url ?? '').trim() }))
-              .filter((link) => link.label && link.url)
-            if (links.length) out.links = links
-          }
-          if (flags.skills && (e.skills ?? []).length) out.skills = (e.skills ?? []).filter(Boolean)
-          if (flags.highlights && (e.highlights ?? []).length) out.highlights = (e.highlights ?? []).filter(Boolean)
-          return out
-        })
-        .filter(Boolean)
-      if (publicExpOut.length) publicNext.experience = publicExpOut
-
-      const publicEduOut = education
-        .map((e, idx) => {
-          const flags = publicEducation[idx]
-          if (!flags) return null
-          if (!flags.school) return null
-          const school = (e.school ?? '').trim()
-          if (!school) return null
-          const out: Record<string, unknown> = { school }
-          if (flags.program && (e.program ?? '').trim()) out.program = (e.program ?? '').trim()
-          if (flags.schoolUrl && (e.schoolUrl ?? '').trim()) out.schoolUrl = (e.schoolUrl ?? '').trim()
-          if (flags.degree && (e.degree ?? '').trim()) out.degree = (e.degree ?? '').trim()
-          if (flags.field && (e.field ?? '').trim()) out.field = (e.field ?? '').trim()
-          if (flags.start && (e.start ?? '').trim()) out.start = (e.start ?? '').trim()
-          if (flags.end && (e.end ?? '').trim()) out.end = (e.end ?? '').trim()
-          if (flags.location && (e.location ?? '').trim()) out.location = (e.location ?? '').trim()
-          if (flags.highlights && (e.highlights ?? []).length) out.highlights = (e.highlights ?? []).filter(Boolean)
-          return out
-        })
-        .filter(Boolean)
-      if (publicEduOut.length) publicNext.education = publicEduOut
-
-      const publicProjOut = projects
-        .map((p, idx) => {
-          const flags = publicProjects[idx]
-          if (!flags?.name) return null
-          const name = (p.name ?? '').trim()
-          if (!name) return null
-          const out: Record<string, unknown> = { name }
-          if (flags.description && (p.description ?? '').trim()) out.description = (p.description ?? '').trim()
-          if (flags.tags && (p.tags ?? []).length) out.tags = (p.tags ?? []).filter(Boolean)
-          return out
-        })
-        .filter(Boolean)
-      if (publicProjOut.length) publicNext.projects = publicProjOut
+      const publicNext = buildPublicPayload(publicPayloadInput)
 
       const publicJson = JSON.stringify(publicNext, null, 2)
 
@@ -1258,6 +1225,7 @@ export function useAdminEditorProfile(params: {
         if (!bodyResult.ok) throw new Error(bodyResult.error)
         const body = bodyResult.value
         if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`)
+        setDisabledLocales((cur) => (disabled ? [...new Set([...cur, locale])] : cur.filter((x) => x !== locale)))
         return { ok: true as const }
       }
 
@@ -1319,8 +1287,10 @@ export function useAdminEditorProfile(params: {
     setLocale,
     handleLocaleChange,
     handleAddLocale,
+    discard,
     isLocaleEnabled,
     setIsLocaleEnabled,
+    disabledLocales,
     errorBannerRef,
 
     basicsName,
@@ -1376,6 +1346,7 @@ export function useAdminEditorProfile(params: {
     hasProfileImage,
     setHasProfileImage,
 
+    publicPreviewPayload,
     save,
   }
 }

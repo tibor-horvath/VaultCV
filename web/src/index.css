@@ -198,6 +198,11 @@
     @apply text-2xs font-semibold uppercase tracking-[0.12em] text-ink-subtle;
   }
 
+  /* A collapsed editor section shows only its header row (see CollapsibleSection). */
+  .vc-section-collapsed > section > :not(:first-child) {
+    display: none;
+  }
+
   .vc-focusable {
     @apply outline-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-emphasis;
   }
