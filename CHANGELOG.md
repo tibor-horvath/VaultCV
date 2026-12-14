@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.0](https://github.com/tibor-horvath/VaultCV/compare/v1.17.0...v1.18.0) (2026-12-14)
+
+
+### Features
+
+* public demo site and open-source licenses page ([#108](https://github.com/tibor-horvath/VaultCV/issues/108)) ([d092fb2](https://github.com/tibor-horvath/VaultCV/commit/d092fb2f20b6094fe22a258d481665ccde7440fc))
+
 ## [1.17.0](https://github.com/tibor-horvath/VaultCV/compare/v1.16.0...v1.17.0) (2026-12-14)
 
 
