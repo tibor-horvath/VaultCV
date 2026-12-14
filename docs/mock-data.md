@@ -12,7 +12,7 @@ If you also want example public/branding values in local development, copy `web/
 
 While mock mode is on, the dev server's `/api` proxy is disabled — the UI never calls the backend, so there is nothing to forward. Set `VITE_USE_MOCK_CV=0` to switch to the real API.
 
-The mock data is defined in the web source and is only active when `VITE_USE_MOCK_CV=1` is set — it is never used in production.
+The mock data is defined in the web source and is only active when `VITE_USE_MOCK_CV=1` is set — it is never used in production. `npm run build` checks this: it fails if mock code reaches the bundle. The same mock data also powers the [public demo](demo.md), a separate static build.
 
 ## Public page and access codes
 
@@ -24,6 +24,12 @@ The landing page shows a mock public profile (the mock CV without contact detail
 | `expired` | A session that has already ended: back on the landing page with "Your access has expired" |
 | `soon` | A 30-minute session, to see the countdown close to its end |
 | anything else | A 2-hour session |
+
+## Admin pages
+
+The admin pages work in mock mode too, signed in as a pretend admin (`admin@example.com`) with no Entra setup. Saves to the CV, branding, PDF style, hidden locales and share links are kept in memory until the page reloads. Admin › Share CV starts with three sample links: one active (`demo`), one revoked and one expired.
+
+In dev mock mode, any access code still unlocks the CV (see the table above). The [demo build](demo.md) is stricter: only an active share link works, and saves last until the tab closes.
 
 ## Seeing loading states
 

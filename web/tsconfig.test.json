@@ -25,5 +25,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["tests"]
+  "include": ["tests", "src/buildFlags.d.ts"]
 }

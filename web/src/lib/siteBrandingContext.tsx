@@ -11,7 +11,7 @@ type SiteBrandingApi = {
 // A default instead of a throw: pages rendered outside the provider (tests) simply get no branding.
 const SiteBrandingContext = createContext<SiteBrandingApi>({ branding: {}, setBranding: () => {} })
 
-const isMock = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_CV === '1'
+const isMock = __MOCK_MODE__
 
 export function SiteBrandingProvider({ children }: { children: ReactNode }) {
   const [branding, setBrandingState] = useState<SiteBranding>(() => readCachedBranding())

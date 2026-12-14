@@ -137,4 +137,10 @@ describe('SiteFooter', () => {
     expect(copyright.className).toContain('row-start-3')
     expect(cookieChip(el).chip.className).not.toContain('max-sm:border-transparent')
   })
+
+  it('links the open-source licenses page', () => {
+    const el = render(undefined)
+    const link = [...el.querySelectorAll('a')].find((a) => a.textContent === 'footerLicenses')
+    expect(link?.getAttribute('href')).toBe('/licenses')
+  })
 })

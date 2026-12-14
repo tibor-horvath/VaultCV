@@ -51,8 +51,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build Bicep template
-        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Build Bicep templates
+        run: |
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build --file infra/demo.bicep --stdout > /dev/null
 
   secret-scan:
     name: Secrets

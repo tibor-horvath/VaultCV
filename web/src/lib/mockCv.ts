@@ -13,7 +13,7 @@ function getMockCvEn(): LocalizedCvData {
       photoAlt: 'Profile photo',
       location: 'City, Country',
       summary:
-        'This is mock data used for local development. Replace it by configuring CV_PROFILE_SLUG + storage settings in Azure Static Web Apps app settings (or api/local.settings.json locally).',
+        'Full-stack developer who builds web apps with React, TypeScript and Azure, from the first sketch to production. I like turning fuzzy requirements into simple, accessible interfaces and cloud services that stay dependable. John Doe is a fictional sample profile.',
     },
     links: [
       { label: 'GitHub', url: 'https://github.com/your-handle' },
@@ -155,14 +155,14 @@ function getMockCvHu(): LocalizedCvData {
   return {
     locale: 'hu',
     basics: {
-      name: 'John Doe',
-      headline: 'Full-stack Fejlesztő · React · Azure',
-      email: 'john.doe@example.com',
+      name: 'Gipsz Jakab',
+      headline: 'Full-stack fejlesztő · React · Azure',
+      email: 'gipsz.jakab@example.com',
       mobile: '+36 20 123 4567',
       photoAlt: 'Profilkép',
-      location: 'Város, Ország',
+      location: 'Mintafalva, Magyarország',
       summary:
-        'Ez mock adat helyi fejlesztéshez. Cseréld le a CV_PROFILE_SLUG + storage beállításokkal az Azure Static Web Apps app settingsben (vagy lokálisan az api/local.settings.json-ben).',
+        'React, TypeScript és Azure alapú webalkalmazásokat építek az első ötlettől az éles üzemig. A még kiforratlan elképzelésekből letisztult, akadálymentes felhasználói felületeket és stabil felhős megoldásokat hozok létre. (Gipsz Jakab fiktív mintaprofil.)',
     },
     links: [
       { label: 'GitHub', url: 'https://github.com/your-handle' },
@@ -196,7 +196,7 @@ function getMockCvHu(): LocalizedCvData {
       },
       {
         issuer: 'school',
-        label: 'Example University - Data Engineering tanúsítvány',
+        label: 'Példa Egyetem – Data Engineering tanúsítvány',
         url: 'https://example.edu/certificates/data-engineering',
         dateEarned: '2022-12',
       },
@@ -212,12 +212,12 @@ function getMockCvHu(): LocalizedCvData {
     experience: [
       {
         id: 'exp-example-co',
-        company: 'Example Co.',
+        company: 'Példa Kft.',
         links: [
           { label: 'website', url: 'https://example.com' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/example-co/' },
         ],
-        location: 'Remote',
+        location: 'Távmunka',
         roles: [
           {
             id: 'exp-example-co-senior',
@@ -245,16 +245,16 @@ function getMockCvHu(): LocalizedCvData {
       },
       {
         id: 'exp-contoso',
-        company: 'Contoso',
+        company: 'Minta Informatikai Zrt.',
         links: [
-          { label: 'website', url: 'https://www.microsoft.com/' },
-          { label: 'linkedin', url: 'https://www.linkedin.com/company/microsoft/' },
+          { label: 'website', url: 'https://example.org/' },
+          { label: 'linkedin', url: 'https://www.linkedin.com/company/example-org/' },
         ],
-        location: 'Város, Ország',
+        location: 'Mintafalva, Magyarország',
         roles: [
           {
             id: 'exp-contoso-role',
-            role: 'Full-stack Fejlesztő',
+            role: 'Full-stack fejlesztő',
             start: '2021',
             end: '2023',
             skills: ['Node.js', 'React', 'AWS'],
@@ -268,7 +268,7 @@ function getMockCvHu(): LocalizedCvData {
     ],
     projects: [
       {
-        name: 'Private CV SPA',
+        name: 'Privát önéletrajz-oldal',
         description: 'React SPA + Azure Functions API QR tokenes védelemmel.',
         links: [
           { label: 'github', url: 'https://github.com/your-handle/cv' },
@@ -280,21 +280,21 @@ function getMockCvHu(): LocalizedCvData {
     education: [
       {
         id: 'edu-example-uni-bsc',
-        school: 'Example University',
+        school: 'Példa Egyetem',
         schoolUrl: 'https://example.edu/',
         degree: 'BSc',
         field: 'Számítástechnika',
         program: 'Szoftverfejlesztés specializáció',
         start: '2019',
         end: '2023',
-        location: 'Város, Ország',
+        location: 'Mintafalva, Magyarország',
         gpa: '3,8/4,0',
         honors: 'Kitüntetéses diploma',
       },
     ],
     hobbiesInterests: ['Fotózás', 'Túrázás', 'Open source'],
     awards: [
-      { title: 'Az év munkatársa', issuer: 'Example Co.', year: '2024' },
+      { title: 'Az év munkatársa', issuer: 'Példa Kft.', year: '2024' },
       { title: 'Regionális hackathon — 2. helyezés', year: '2023' },
     ],
   }
@@ -304,14 +304,14 @@ function getMockCvDe(): LocalizedCvData {
   return {
     locale: 'de',
     basics: {
-      name: 'John Doe',
+      name: 'Max Mustermann',
       headline: 'Full‑stack‑Entwickler · React · Azure',
-      email: 'john.doe@example.com',
+      email: 'max.mustermann@example.com',
       mobile: '+49 1512 3456789',
       photoAlt: 'Profilfoto',
-      location: 'Stadt, Land',
+      location: 'Musterstadt, Deutschland',
       summary:
-        'Dies sind Mock-Daten für die lokale Entwicklung. Ersetze sie durch CV_PROFILE_SLUG + Storage-Einstellungen in den Azure Static Web Apps App-Einstellungen (oder api/local.settings.json lokal).',
+        'Full-Stack-Entwickler, der Web-Apps mit React, TypeScript und Azure baut – von der ersten Skizze bis in die Produktion. Ich mache aus vagen Anforderungen gern einfache, barrierefreie Oberflächen und zuverlässige Cloud-Dienste. Max Mustermann ist ein fiktives Beispielprofil.',
     },
     links: [
       { label: 'GitHub', url: 'https://github.com/your-handle' },
@@ -345,7 +345,7 @@ function getMockCvDe(): LocalizedCvData {
       },
       {
         issuer: 'school',
-        label: 'Example University - Data Engineering Zertifikat',
+        label: 'Beispiel-Hochschule – Zertifikat Data Engineering',
         url: 'https://example.edu/certificates/data-engineering',
         dateEarned: '2022-12',
       },
@@ -361,12 +361,12 @@ function getMockCvDe(): LocalizedCvData {
     experience: [
       {
         id: 'exp-example-co',
-        company: 'Example Co.',
+        company: 'Beispiel GmbH',
         links: [
           { label: 'website', url: 'https://example.com' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/example-co/' },
         ],
-        location: 'Remote',
+        location: 'Remote (Deutschland)',
         roles: [
           {
             id: 'exp-example-co-senior',
@@ -394,12 +394,12 @@ function getMockCvDe(): LocalizedCvData {
       },
       {
         id: 'exp-contoso',
-        company: 'Contoso',
+        company: 'Muster Software AG',
         links: [
-          { label: 'website', url: 'https://www.microsoft.com/' },
-          { label: 'linkedin', url: 'https://www.linkedin.com/company/microsoft/' },
+          { label: 'website', url: 'https://example.org/' },
+          { label: 'linkedin', url: 'https://www.linkedin.com/company/example-org/' },
         ],
-        location: 'Stadt, Land',
+        location: 'Musterstadt, Deutschland',
         roles: [
           {
             id: 'exp-contoso-role',
@@ -417,7 +417,7 @@ function getMockCvDe(): LocalizedCvData {
     ],
     projects: [
       {
-        name: 'Private CV SPA',
+        name: 'Privater Lebenslauf',
         description: 'React-SPA mit Azure Functions API, geschützt per QR-Token.',
         links: [
           { label: 'github', url: 'https://github.com/your-handle/cv' },
@@ -429,21 +429,21 @@ function getMockCvDe(): LocalizedCvData {
     education: [
       {
         id: 'edu-example-uni-bsc',
-        school: 'Example University',
+        school: 'Beispiel-Hochschule',
         schoolUrl: 'https://example.edu/',
         degree: 'BSc',
         field: 'Informatik',
         program: 'Schwerpunkt Software Engineering',
         start: '2019',
         end: '2023',
-        location: 'Stadt, Land',
+        location: 'Musterstadt, Deutschland',
         gpa: '3,8/4,0',
         honors: 'mit Auszeichnung',
       },
     ],
     hobbiesInterests: ['Fotografie', 'Trailrunning', 'Open Source'],
     awards: [
-      { title: 'Mitarbeiter des Jahres', issuer: 'Example Co.', year: '2024' },
+      { title: 'Mitarbeiter des Jahres', issuer: 'Beispiel GmbH', year: '2024' },
       { title: 'Regionaler Hackathon — 2. Platz', year: '2023' },
     ],
   }

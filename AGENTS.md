@@ -24,6 +24,7 @@ All commands run from the repo root.
 | Web tests only | `npm run test --prefix web` |
 | API tests only | `npm run test --prefix api` |
 | Build both packages | `npm run build` |
+| Build the public demo (static, no API) | `npm run build:demo` (output in `web/dist-demo`, see `docs/demo.md`) |
 | Sync SWA config manually | `npm run sync:swa-config` |
 
 ### Mock mode for frontend development
@@ -40,4 +41,6 @@ The API requires Azure Functions Core Tools v4 (`func` CLI) to run locally. It a
 
 - The web lint output currently includes some pre-existing issues in admin-related routes. Treat those as baseline unless your change touches them.
 - The web app calls `/api/...` as same-origin relative URLs. The Vite dev server proxies `/api` to `http://localhost:7071` (override with `VITE_API_PROXY_TARGET`), **except in mock mode**, where the proxy is off because the UI never calls the backend.
+- Mock and demo code must only run behind the compile-time flags `__MOCK_MODE__` / `__DEMO_MODE__` (`web/vite.config.ts`), never `import.meta.env` checks. `npm run build` fails (`scripts/check-no-mock-in-bundle.mjs`) if mock strings reach the production bundle.
+- Both builds write third-party license notices into their output (`scripts/generate-third-party-notices.mjs`, see `docs/third-party-licenses.md`) and fail if a production dependency in the lockfile is not installed: run `npm ci` in that package.
 - `web/.env.local` is gitignored; `npm run setup` creates it from `web/.env.local.example` in each new environment.

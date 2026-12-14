@@ -199,9 +199,16 @@ function AccountMenu({
         </div>
         <ThemeChoice />
         <div className="my-1.5 border-t border-line" />
-        <a href="/.auth/logout" onClick={confirmIfDirty} data-menu-close className={menuItemClass}>
-          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> {t('adminSignOut')}
-        </a>
+        {__DEMO_MODE__ ? (
+          // The demo has no sign-in to leave: this goes back to the public site.
+          <Link to="/" onClick={confirmIfDirty} data-menu-close className={menuItemClass}>
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> {t('demoLeaveAdmin')}
+          </Link>
+        ) : (
+          <a href="/.auth/logout" onClick={confirmIfDirty} data-menu-close className={menuItemClass}>
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> {t('adminSignOut')}
+          </a>
+        )}
       </div>
     </MenuDisclosure>
   )

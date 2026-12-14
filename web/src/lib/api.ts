@@ -11,7 +11,7 @@ let client: ApiClient | null = null
 
 function getClient() {
   if (client) return client
-  client = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_CV === '1' ? new MockApiClient() : new RealApiClient()
+  client = __MOCK_MODE__ ? new MockApiClient() : new RealApiClient()
   return client
 }
 

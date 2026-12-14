@@ -25,6 +25,7 @@ import { fetchAuthMe, extractEmailFromPrincipal, readJsonOrNull, toErrorMessage,
 import { IconSelect } from './adminEditor/IconSelect'
 import { AdminTopBar, adminBarButtonClass } from './adminShared/AdminTopBar'
 import { QrCodeModal } from '../components/QrCodeModal'
+import { siteUrl } from '../lib/siteUrl'
 
 type ShareLink = {
   rowKey: string
@@ -110,7 +111,7 @@ export function AdminShareRoute() {
 
   const createdShareUrl = useMemo(() => {
     if (!newLinkId) return ''
-    const base = `${window.location.origin}/?s=${encodeURIComponent(newLinkId)}`
+    const base = `${siteUrl('/')}?s=${encodeURIComponent(newLinkId)}`
     return shareLang ? `${base}&lang=${encodeURIComponent(shareLang)}` : base
   }, [newLinkId, shareLang])
 
@@ -344,7 +345,7 @@ export function AdminShareRoute() {
     <div className="w-full space-y-6 pb-8 lg:space-y-8 lg:pb-10">
       {qrLink ? (
         <QrCodeModal
-          shareUrlBase={`${window.location.origin}/?s=${encodeURIComponent(qrLink.rowKey)}`}
+          shareUrlBase={`${siteUrl('/')}?s=${encodeURIComponent(qrLink.rowKey)}`}
           initialLang={shareLang}
           langOptions={shareLanguageOptions}
           onClose={() => setQrLink(null)}
@@ -609,7 +610,7 @@ export function AdminShareRoute() {
           {visibleLinks.map((l) => {
             const isRevoked = Boolean(l.revokedAtEpoch)
             const isExpired = !isRevoked && l.expiresAtEpoch <= Math.floor(Date.now() / 1000)
-            const shareUrlBase = `${window.location.origin}/?s=${encodeURIComponent(l.rowKey)}`
+            const shareUrlBase = `${siteUrl('/')}?s=${encodeURIComponent(l.rowKey)}`
             const shareUrl = shareLang ? `${shareUrlBase}&lang=${encodeURIComponent(shareLang)}` : shareUrlBase
             return (
               <div key={l.rowKey} className="rounded-field border border-line bg-surface p-3">
@@ -711,7 +712,7 @@ export function AdminShareRoute() {
               {visibleLinks.map((l) => {
                 const isRevoked = Boolean(l.revokedAtEpoch)
                 const isExpired = !isRevoked && l.expiresAtEpoch <= Math.floor(Date.now() / 1000)
-                const shareUrlBase = `${window.location.origin}/?s=${encodeURIComponent(l.rowKey)}`
+                const shareUrlBase = `${siteUrl('/')}?s=${encodeURIComponent(l.rowKey)}`
                 const shareUrl = shareLang ? `${shareUrlBase}&lang=${encodeURIComponent(shareLang)}` : shareUrlBase
                 return (
                   <tr key={l.rowKey} className="border-b border-line/40">

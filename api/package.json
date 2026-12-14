@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npm run build && func start",
     "build": "node esbuild.config.mjs",
+    "postbuild": "node ../scripts/generate-third-party-notices.mjs . dist/THIRD_PARTY_NOTICES.txt",
     "build:tsc": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json -w",
     "test": "vitest run"

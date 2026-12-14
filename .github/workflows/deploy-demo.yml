@@ -1,0 +1,62 @@
+name: Deploy demo
+
+# Builds the public demo (docs/demo.md): the web app with sample data and a pretend admin, no API,
+# no secrets inside. Deploys it to the demo Static Web App created by infra/demo.bicep.
+#
+# Needs the AZURE_STATIC_WEB_APPS_DEMO_TOKEN repository secret (the demo app's deployment token,
+# not the real site's); without it the job skips instead of failing.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    env:
+      HAS_DEPLOY_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_DEMO_TOKEN != '' }}
+    steps:
+      - name: Skip when no deployment token is configured
+        if: env.HAS_DEPLOY_TOKEN != 'true'
+        run: echo "::notice::AZURE_STATIC_WEB_APPS_DEMO_TOKEN is not set; skipping the demo deployment."
+
+      - uses: actions/checkout@v7
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+
+      - uses: actions/setup-node@v7
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        working-directory: web
+        run: npm ci
+
+      # Writes web/dist-demo with its own staticwebapp.config.json (no admin role rules).
+      - name: Build demo
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        working-directory: web
+        run: npm run build:demo
+
+      - name: Deploy
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_DEMO_TOKEN }}
+          action: upload
+          app_location: web/dist-demo
+          skip_app_build: true
+          skip_api_build: true

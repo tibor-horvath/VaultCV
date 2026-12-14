@@ -7,6 +7,7 @@ import { s } from '../../../../lib/pdf/styles'
 import {
   PdfBullets,
   PdfDatedEntry,
+  PdfLabel,
   PdfLabeledBlock,
   PdfListRow,
   PdfSectionHeading,
@@ -174,34 +175,40 @@ export function PdfProjects({
 }) {
   const grouped = repos.length > 0 && projects.length > 0
   const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
+  // A group label shares one unbreakable block with its first entry, so a page break never leaves
+  // the label alone at the bottom of a page.
+  const repoItems = repos.map((r, i) => {
+    const item = <PdfRepoItem key={`${r.owner}/${r.name}`} repo={r} first={i === 0} meta={repoMetaLine(r, metaOpts)} />
+    return grouped && i === 0 ? (
+      <View key={`${r.owner}/${r.name}`} wrap={false}>
+        <Text style={s.projectGroupLabel}>{t('openSource')}</Text>
+        {item}
+      </View>
+    ) : (
+      item
+    )
+  })
+  const projectItems = projects.map((p, i) => {
+    const item = <PdfProjectItem key={`${p.name}:${i}`} project={p} first={i === 0} />
+    return grouped && i === 0 ? (
+      <View key={`${p.name}:${i}`} style={s.projectGroup} wrap={false}>
+        <Text style={s.projectGroupLabel}>{t('otherProjects')}</Text>
+        {item}
+      </View>
+    ) : (
+      item
+    )
+  })
+  const [firstItem, ...restItems] = [...repoItems, ...projectItems]
   return (
     <View style={s.section}>
-      <PdfLabeledBlock label={t('projects')}>
-        {/* A group label shares one unbreakable block with its first entry, so a page break
-            never leaves the label alone at the bottom of a page. */}
-        {repos.map((r, i) => {
-          const item = <PdfRepoItem key={`${r.owner}/${r.name}`} repo={r} first={i === 0} meta={repoMetaLine(r, metaOpts)} />
-          return grouped && i === 0 ? (
-            <View key={`${r.owner}/${r.name}`} wrap={false}>
-              <Text style={s.projectGroupLabel}>{t('openSource')}</Text>
-              {item}
-            </View>
-          ) : (
-            item
-          )
-        })}
-        {projects.map((p, i) => {
-          const item = <PdfProjectItem key={`${p.name}:${i}`} project={p} first={i === 0} />
-          return grouped && i === 0 ? (
-            <View key={`${p.name}:${i}`} style={s.projectGroup} wrap={false}>
-              <Text style={s.projectGroupLabel}>{t('otherProjects')}</Text>
-              {item}
-            </View>
-          ) : (
-            item
-          )
-        })}
-      </PdfLabeledBlock>
+      {/* The heading travels with the first entry, as in Education: `minPresenceAhead` alone
+          still let react-pdf strand it at the foot of a page. */}
+      <View wrap={false}>
+        <PdfLabel>{t('projects')}</PdfLabel>
+        {firstItem}
+      </View>
+      {restItems}
     </View>
   )
 }

@@ -3,6 +3,7 @@
 
 # Builds
 web/dist/
+web/dist-demo/
 api/dist/
 
 # Azure Functions local settings (may contain secrets)

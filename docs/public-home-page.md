@@ -14,7 +14,7 @@ Set these **public** (safe-to-ship) variables for the web app:
 - `VITE_PUBLIC_NAME` — your display name (e.g. `Jane Smith`)
 - `VITE_PUBLIC_TITLE` — your job title or headline (e.g. `Senior Software Engineer`)
 
-Optional branding variables (used in the site footer and PDF footer):
+Optional branding variables (used in the site footer):
 
 - `VITE_BRAND_NAME`
 - `VITE_BRAND_REPO_URL`
