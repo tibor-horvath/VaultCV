@@ -15,8 +15,10 @@ const ThemeContext = createContext<ThemeApi | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemePreference>(() => {
-    const isMock = __MOCK_MODE__
-    return resolveInitialThemeForMode(isMock)
+    // Dev mock mode picks light or dark at random on each load, so both get looked at. The demo is
+    // for visitors, so it keeps their choice (or the system setting) like a real site.
+    const randomTheme = __MOCK_MODE__ && !__DEMO_MODE__
+    return resolveInitialThemeForMode(randomTheme)
   })
 
   useEffect(() => {
