@@ -3,6 +3,7 @@ import type { CvData } from '../../../../types/cv'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
 import { s } from '../../../../lib/pdf/styles'
+import { PdfMonogram } from './PdfMonogram'
 import { hasText, initialsOf, joinDot } from '../../../../lib/pdf/text'
 
 /**
@@ -18,9 +19,14 @@ export function PdfHeader({ cv, photo }: { cv: CvData; photo: PdfProfilePhoto })
       {photo.kind === 'image' ? (
         <Image src={photo.src} style={s.photo} />
       ) : (
-        <View style={s.monogram}>
-          <Text style={s.monogramText}>{initialsOf(basics.name)}</Text>
-        </View>
+        <PdfMonogram
+          initials={initialsOf(basics.name)}
+          glyphs={photo.glyphs}
+          boxStyle={s.monogram}
+          textStyle={s.monogramText}
+          fontSize={s.monogramText.fontSize as number}
+          color={s.monogramText.color as string}
+        />
       )}
 
       <View style={s.headerBody}>

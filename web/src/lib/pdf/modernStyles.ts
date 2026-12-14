@@ -27,7 +27,8 @@ export const m = StyleSheet.create({
     backgroundColor: c.sidebar,
   },
 
-  columns: { flexDirection: 'row' },
+  /** Main column first in the tree (name first in extracted text), sidebar drawn on the left. */
+  columns: { flexDirection: 'row-reverse' },
   sidebar: { width: L.sidebarWidth, paddingHorizontal: L.sidebarPadX, color: c.sidebarText },
   main: { flex: 1, paddingLeft: L.mainPadLeft, paddingRight: L.mainPadRight },
 
@@ -55,7 +56,9 @@ export const m = StyleSheet.create({
     fontSize: pt(10.5),
     fontWeight: 600,
     lineHeight: 1.3,
-    letterSpacing: pt(1.4),
+    // Wider tracking makes PDF text extraction split the word into letters ("C O N TA C T"), so
+    // applicant tracking systems miss the heading. pt(0.9) already splits; keep this at or below pt(0.6).
+    letterSpacing: pt(0.5),
     textTransform: 'uppercase',
     color: c.sidebarLabel,
   },

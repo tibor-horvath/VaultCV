@@ -7,6 +7,7 @@ import { m } from '../../../../lib/pdf/modernStyles'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
 import { hasText, initialsOf, splitLanguageLevel } from '../../../../lib/pdf/text'
 import { credentialDates, credentialKey, issuerDetail, orderCredentials } from '../document/format'
+import { PdfMonogram } from '../document/PdfMonogram'
 import type { PdfT } from '../document/primitives'
 
 type PdfStyle = ComponentProps<typeof Link>['style']
@@ -137,9 +138,14 @@ export function ModernSidebar({
       {photo.kind === 'image' ? (
         <Image src={photo.src} style={m.photo} />
       ) : (
-        <View style={m.monogram}>
-          <Text style={m.monogramText}>{initialsOf(cv.basics.name)}</Text>
-        </View>
+        <PdfMonogram
+          initials={initialsOf(cv.basics.name)}
+          glyphs={photo.glyphs}
+          boxStyle={m.monogram}
+          textStyle={m.monogramText}
+          fontSize={m.monogramText.fontSize as number}
+          color={m.monogramText.color as string}
+        />
       )}
 
       <Contact cv={cv} t={t} />

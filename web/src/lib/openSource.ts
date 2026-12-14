@@ -87,8 +87,8 @@ export function languageColor(name: string): string | undefined {
 }
 
 /**
- * The Modern PDF's ledger column, one fact a line: main language (no share), license, since.
- * Missing facts are left out.
+ * A repository's facts for the PDFs: main language, license, since. The language's share of the
+ * code is left out: it says nothing about the candidate. Missing facts are left out too.
  */
 export function repoFacts(repo: CvOpenSourceRepo, opts: { locale: string; otherLabel: string; sinceTemplate: string }): string[] {
   const facts: string[] = []
@@ -100,18 +100,7 @@ export function repoFacts(repo: CvOpenSourceRepo, opts: { locale: string; otherL
   return facts
 }
 
-/** One line for the PDFs: "C# 100% · MIT · Since Oct 2024". */
-export function repoMetaLine(
-  repo: CvOpenSourceRepo,
-  opts: { locale: string; otherLabel: string; sinceTemplate: string; maxLanguages?: number },
-): string {
-  const parts: string[] = []
-  const languages = (repo.languages ?? [])
-    .slice(0, opts.maxLanguages ?? 1)
-    .map((l) => `${l.name === 'Other' ? opts.otherLabel : l.name} ${formatPercent(l.percent)}`)
-  parts.push(...languages)
-  if (repo.license) parts.push(repo.license)
-  const since = formatRepoSince(repo.createdAt, opts.locale)
-  if (since) parts.push(opts.sinceTemplate.replace('{date}', since))
-  return parts.join(' · ')
+/** The same facts on one line, for the Print PDF: "C# · MIT · Since Oct 2024". */
+export function repoMetaLine(repo: CvOpenSourceRepo, opts: { locale: string; otherLabel: string; sinceTemplate: string }): string {
+  return repoFacts(repo, opts).join(' · ')
 }

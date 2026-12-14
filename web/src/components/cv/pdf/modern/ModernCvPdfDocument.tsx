@@ -66,14 +66,16 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdf
         <View fixed style={m.sidebarBackdrop} />
         <ModernSidebarRunningHead cv={cv} />
 
+        {/* The main column comes first in the document so its text, starting with the name, is what
+            a parser reads first; `row-reverse` still draws the sidebar on the left. */}
         <View style={m.columns}>
-          <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
           <View style={m.main}>
             <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
             {orderedSections.map((key) => (
               <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
             ))}
           </View>
+          <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
         </View>
 
         <View fixed style={m.footer}>

@@ -10,6 +10,7 @@ import { useLoadingIndicator } from '../lib/loadingIndicator'
 import { downloadCvPdf } from '../lib/downloadCvPdf'
 import { buildPhotoSrc } from '../lib/cvPresentation'
 import { registerPdfFonts } from '../lib/pdf/fonts'
+import { withMonogramGlyphs } from '../lib/pdf/monogram'
 import { resolvePdfProfilePhoto, type PdfProfilePhoto } from '../lib/pdf/pdfImage'
 import { getMockCv } from '../lib/mockCv'
 import { useI18n } from '../lib/i18n'
@@ -50,19 +51,22 @@ export default function CvPdfRoute() {
 
   // `PDFViewer` takes a synchronous element, so the photo has to be resolved before mounting it.
   const photoSrc = cvData ? buildPhotoSrc(cvData.basics) : null
+  const cvName = cvData?.basics.name ?? ''
   useEffect(() => {
     let cancelled = false
     if (!photoSrc) {
       setPhoto(null)
       return
     }
-    void resolvePdfProfilePhoto(photoSrc).then((resolved) => {
-      if (!cancelled) setPhoto(resolved)
-    })
+    void resolvePdfProfilePhoto(photoSrc)
+      .then((resolved) => withMonogramGlyphs(resolved, cvName, variant))
+      .then((resolved) => {
+        if (!cancelled) setPhoto(resolved)
+      })
     return () => {
       cancelled = true
     }
-  }, [photoSrc])
+  }, [photoSrc, cvName, variant])
 
   async function handleDownload() {
     if (!cvReady || !cvData) return

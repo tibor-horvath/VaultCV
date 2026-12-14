@@ -50,12 +50,6 @@ export const font = {
   sans: 'Inter',
 } as const
 
-/** Width of the label/date column that runs down the left of every section. */
-export const gutter = {
-  width: pt(124),
-  gap: pt(28),
-} as const
-
 /**
  * Modern (screen) layout. The sidebar runs the full height of every page; the main column sits
  * beside it. Values are px from the design comp, like everything above.

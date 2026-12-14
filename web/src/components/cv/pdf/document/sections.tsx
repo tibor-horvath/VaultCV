@@ -6,7 +6,7 @@ import { s } from '../../../../lib/pdf/styles'
 import {
   PdfBullets,
   PdfDatedEntry,
-  PdfGutterRow,
+  PdfLabeledBlock,
   PdfListRow,
   PdfSectionHeading,
   type PdfT,
@@ -22,9 +22,9 @@ import { credentialDates, credentialKey, dateRange, issuerDetail, orderCredentia
 export function PdfSummary({ summary, t }: { summary: string; t: PdfT }) {
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('profile')}>
+      <PdfLabeledBlock label={t('profile')}>
         <Text style={s.bodyText}>{summary}</Text>
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -36,14 +36,14 @@ export function PdfSkillsLanguages({ skills, languages, t }: { skills: string[];
   return (
     <View style={s.section} wrap={false}>
       {skillLine ? (
-        <PdfGutterRow label={t('skills')}>
+        <PdfLabeledBlock label={t('skills')}>
           <Text style={s.bodyText}>{skillLine}</Text>
-        </PdfGutterRow>
+        </PdfLabeledBlock>
       ) : null}
       {languageLine ? (
-        <PdfGutterRow label={t('languages')} spaced={Boolean(skillLine)}>
+        <PdfLabeledBlock label={t('languages')} spaced={Boolean(skillLine)}>
           <Text style={s.bodyText}>{languageLine}</Text>
-        </PdfGutterRow>
+        </PdfLabeledBlock>
       ) : null}
     </View>
   )
@@ -54,9 +54,9 @@ export function PdfInlineSection({ title, items }: { title: string; items: strin
   if (!line) return null
   return (
     <View style={s.section} wrap={false}>
-      <PdfGutterRow label={title}>
+      <PdfLabeledBlock label={title}>
         <Text style={s.bodyText}>{line}</Text>
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -129,7 +129,7 @@ export function PdfProjects({
   const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('projects')}>
+      <PdfLabeledBlock label={t('projects')}>
         {/* A group label shares one unbreakable block with its first entry, so a page break
             never leaves the label alone at the bottom of a page. */}
         {repos.map((r, i) => {
@@ -154,7 +154,7 @@ export function PdfProjects({
             item
           )
         })}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -212,7 +212,7 @@ export function PdfCredentials({ credentials, t }: { credentials: CvCredential[]
   const ordered = orderCredentials(credentials)
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('credentials')}>
+      <PdfLabeledBlock label={t('credentials')}>
         {ordered.map((c, i) => (
           <PdfListRow
             key={credentialKey(c, i)}
@@ -223,7 +223,7 @@ export function PdfCredentials({ credentials, t }: { credentials: CvCredential[]
             last={i === ordered.length - 1}
           />
         ))}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -232,7 +232,7 @@ export function PdfAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
   const awardKey = (a: CvAward, i: number) => a.id ?? `${a.title}:${a.issuer ?? ''}:${a.year ?? ''}:${i}`
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('honorsAwards')}>
+      <PdfLabeledBlock label={t('honorsAwards')}>
         {awards.map((a, i) => (
           <PdfListRow
             key={awardKey(a, i)}
@@ -243,7 +243,7 @@ export function PdfAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
             last={i === awards.length - 1}
           />
         ))}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }

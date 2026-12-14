@@ -166,7 +166,8 @@ describe('pagination', () => {
     ['EXPERIENCE', 'Software Engineer'],
     ['EDUCATION', 'Example University'],
     ['CREDENTIALS', 'Microsoft Learn profile'],
-    ['PROJECTS', 'Private CV SPA'],
+    // Open source repositories come first in Projects, so the first entry is a repo.
+    ['PROJECTS', 'example-data-kit'],
     ['HONORS & AWARDS', 'Employee of the Year'],
   ]
 
