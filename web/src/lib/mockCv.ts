@@ -162,7 +162,7 @@ function getMockCvHu(): LocalizedCvData {
       photoAlt: 'Profilkép',
       location: 'Mintafalva, Magyarország',
       summary:
-        'Full-stack fejlesztő, aki React, TypeScript és Azure alapú webalkalmazásokat épít az első vázlattól az élesítésig. Szeretem a homályos igényeket egyszerű, akadálymentes felületekké és megbízható felhőszolgáltatásokká alakítani. Gipsz Jakab kitalált mintaprofil.',
+        'React, TypeScript és Azure alapú webalkalmazásokat építek az első ötlettől az éles üzemig. A még kiforratlan elképzelésekből letisztult, akadálymentes felhasználói felületeket és stabil felhős megoldásokat hozok létre. (Gipsz Jakab fiktív mintaprofil.)',
     },
     links: [
       { label: 'GitHub', url: 'https://github.com/your-handle' },

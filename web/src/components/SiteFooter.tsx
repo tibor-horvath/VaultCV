@@ -161,7 +161,11 @@ export function SiteFooter({
             hasMark ? 'row-start-4 -mt-2.5 sm:mt-0 sm:border-l sm:border-line sm:py-1.5 sm:pl-5' : 'row-start-3',
           )}
         >
-          &copy; {currentYear} {brand.copyrightName}. {t('footerRights')}
+          &copy; {currentYear} {brand.copyrightName}. {t('footerRights')}{' '}
+          <span aria-hidden="true">·</span>{' '}
+          <a className="vc-focusable rounded underline-offset-2 hover:text-ink hover:underline" href={`${import.meta.env.BASE_URL}licenses`}>
+            {t('footerLicenses')}
+          </a>
         </p>
         <CookieNotice
           bare={hasMark}

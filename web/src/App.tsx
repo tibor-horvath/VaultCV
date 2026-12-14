@@ -15,6 +15,9 @@ import { AdminPdfRoute } from './routes/AdminPdfRoute'
  */
 const CvPdfRoute = lazy(() => import('./routes/CvPdfRoute'))
 
+/** Rarely opened, so it stays out of the entry chunk. */
+const LicensesRoute = lazy(() => import('./routes/LicensesRoute'))
+
 /** In production, `/cv/pdf` is not a user-facing page — redirect home. Dev keeps the layout + preview route. */
 const cvPdfElement = import.meta.env.DEV ? (
   <Suspense fallback={null}>
@@ -31,6 +34,14 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <RootRoute /> },
       { path: 'cv/pdf', element: cvPdfElement },
+      {
+        path: 'licenses',
+        element: (
+          <Suspense fallback={null}>
+            <LicensesRoute />
+          </Suspense>
+        ),
+      },
       {
         path: 'admin',
         element: <Outlet />,

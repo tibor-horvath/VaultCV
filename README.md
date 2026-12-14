@@ -36,7 +36,7 @@ Suggested order if you are setting up from scratch: [How it works](docs/how-it-w
 | Brand assets (logo, social preview) | [docs/brand/](docs/brand/README.md) |
 | Contributing guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | License | [LICENSE](LICENSE) |
-| Third-party licenses (generated into every build) | [docs/third-party-licenses.md](docs/third-party-licenses.md) |
+| Third-party licenses (generated into every build, shown at `/licenses`) | [docs/third-party-licenses.md](docs/third-party-licenses.md) |
 
 ## Developer quickstart
 
