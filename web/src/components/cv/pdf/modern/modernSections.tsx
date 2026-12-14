@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link, Text, View } from '@react-pdf/renderer'
-import type { CvAward, CvEducation, CvExperience, CvLink, CvOpenSourceRepo, CvProject } from '../../../../types/cv'
+import type { CvAward, CvEducation, CvExperience, CvLink, CvOpenSourceRepo, CvProject, CvRole } from '../../../../types/cv'
 import { repoFacts, safeRepoHref } from '../../../../lib/openSource'
 import { parseBasicsHeadline } from '../../../../lib/cvPresentation'
-import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
+import { highlightChildKey, stableEducationKey, stableExperienceKey, stableRoleKey } from '../../../../lib/cvKeys'
+import { companySpan } from '../../../../lib/experience'
 import { pdfWebHref } from '../../../../lib/pdf/links'
 import { useModernStyles } from './modernStylesContext'
 import { pt } from '../../../../lib/pdf/tokens'
@@ -151,25 +152,110 @@ export function ModernHeader({ name, headline, summary }: { name: string; headli
   )
 }
 
+/**
+ * A company with several roles: a filled stop on the main rail with the company once (the span of
+ * all its roles, its place), then its roles on an inner branch with smaller rings. The main rail
+ * runs on to the next company, so roles never look like companies of their own.
+ */
+function CompanyGroup({ x, last, t }: { x: CvExperience; last: boolean; t: PdfT }) {
+  const m = useModernStyles()
+  const href = primaryHref(x.links)
+  const span = companySpan(x.roles)
+  const companyKey = stableExperienceKey(x)
+  return (
+    <View style={m.entry}>
+      <View style={m.entryRail}>
+        <View style={[m.entryDot, m.entryDotFilled]} />
+        {last ? null : <View style={m.entryLine} />}
+      </View>
+      <View style={last ? [m.entryBody, m.entryBodyLast] : m.entryBody}>
+        {/* Never alone at the foot of a page: the first role comes with it. */}
+        <View minPresenceAhead={pt(96)}>
+          <View style={m.entryRow}>
+            <Text style={m.groupCompany}>
+              {href ? (
+                <Link src={href} style={m.groupCompanyLink}>
+                  {`${x.company.trim()} ↗`}
+                </Link>
+              ) : (
+                x.company.trim()
+              )}
+            </Text>
+            <Text style={m.entryDates}>{dateRange(span.start, span.end, t)}</Text>
+          </View>
+          {hasText(x.location) ? <Text style={m.entryPlace}>{x.location.trim()}</Text> : null}
+        </View>
+        <View style={m.groupRoles}>
+          {x.roles.map((role, ri) => {
+            const rowKey = stableRoleKey(companyKey, role)
+            const lastRole = ri === x.roles.length - 1
+            return (
+              <View key={rowKey} style={m.roleEntry}>
+                <View style={m.roleRail}>
+                  <View style={m.roleDot} />
+                  {lastRole ? null : <View style={m.roleLine} />}
+                </View>
+                <View style={lastRole ? [m.roleBody, m.roleBodyLast] : m.roleBody}>
+                  <View minPresenceAhead={pt(48)}>
+                    <View style={m.entryRow}>
+                      <Text style={m.roleTitle}>{role.role}</Text>
+                      {hasText(dateRange(role.start, role.end, t)) ? (
+                        <Text style={m.entryDates}>{dateRange(role.start, role.end, t)}</Text>
+                      ) : null}
+                    </View>
+                  </View>
+                  <Bullets items={role.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
+                  <Tags items={role.skills ?? []} />
+                </View>
+              </View>
+            )
+          })}
+        </View>
+      </View>
+    </View>
+  )
+}
+
+function RoleEntry({ role, rowKey, org, orgHref, place, last, t }: {
+  role: CvRole
+  rowKey: string
+  org?: string
+  orgHref?: string
+  place?: string
+  last: boolean
+  t: PdfT
+}) {
+  return (
+    <TimelineEntry title={role.role} dates={dateRange(role.start, role.end, t)} org={org} orgHref={orgHref} place={place} last={last}>
+      <Bullets items={role.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
+      <Tags items={role.skills ?? []} />
+    </TimelineEntry>
+  )
+}
+
 export function ModernExperience({ experience, t }: { experience: CvExperience[]; t: PdfT }) {
+  const companies = experience.filter((x) => x.roles.length)
   return (
     <Section title={t('experience')}>
-      {experience.map((x, i) => {
-        const rowKey = stableExperienceKey(x)
-        return (
-          <TimelineEntry
-            key={rowKey}
-            title={x.role}
-            dates={dateRange(x.start, x.end, t)}
-            org={x.company}
-            orgHref={primaryHref(x.links)}
-            place={x.location}
-            last={i === experience.length - 1}
-          >
-            <Bullets items={x.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
-            <Tags items={x.skills ?? []} />
-          </TimelineEntry>
-        )
+      {companies.map((x, ci) => {
+        const lastCompany = ci === companies.length - 1
+        const companyKey = stableExperienceKey(x)
+        if (x.roles.length === 1) {
+          const role = x.roles[0]!
+          return (
+            <RoleEntry
+              key={companyKey}
+              role={role}
+              rowKey={stableRoleKey(companyKey, role)}
+              org={x.company}
+              orgHref={primaryHref(x.links)}
+              place={x.location}
+              last={lastCompany}
+              t={t}
+            />
+          )
+        }
+        return <CompanyGroup key={companyKey} x={x} last={lastCompany} t={t} />
       })}
     </Section>
   )

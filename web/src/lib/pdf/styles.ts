@@ -109,6 +109,11 @@ export const s = StyleSheet.create({
   entryTitleStrong: { fontWeight: 600, color: color.ink },
   entryDetail: { marginTop: pt(4), fontSize: pt(14), lineHeight: 1.5, color: color.body },
   tagLine: { marginTop: pt(6), fontSize: pt(13), lineHeight: 1.5, color: color.muted },
+  // A company with several roles: the roles sit indented behind a hairline under the company.
+  groupCompany: { fontSize: pt(15), fontWeight: 700, lineHeight: 1.4, color: color.ink },
+  groupRoles: { marginTop: pt(6), paddingLeft: pt(12), borderLeftWidth: 1, borderLeftColor: color.rule },
+  groupRole: { marginTop: pt(10) },
+  groupRoleFirst: { marginTop: 0 },
 
   bulletList: { marginTop: pt(4) },
   bulletRow: { flexDirection: 'row', marginTop: pt(3) },

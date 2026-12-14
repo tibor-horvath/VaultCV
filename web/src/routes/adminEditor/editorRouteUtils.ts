@@ -3,7 +3,6 @@ import type {
   CredentialRow,
   EducationRow,
   ExperienceRow,
-  LabeledUrl,
   LinkRow,
   OpenSourceDraft,
   ProjectRow,
@@ -13,7 +12,6 @@ import type {
   PublicProjectFlags,
   PublicSectionsFlags,
 } from './types'
-import { asArray, asObject, asString } from './utils'
 
 export function toErrorMessage(error: unknown, fallback: string) {
   if (error instanceof Error && typeof error.message === 'string' && error.message.trim()) return error.message
@@ -23,19 +21,6 @@ export function toErrorMessage(error: unknown, fallback: string) {
 export function hasAnyEnabledFlag(flags: Record<string, boolean> | undefined) {
   if (!flags) return false
   return Object.values(flags).some(Boolean)
-}
-
-export function normalizeExperienceLinks(input: unknown): LabeledUrl[] {
-  const links = asArray(input)
-    .map((x) => {
-      const o = asObject(x)
-      const label = asString(o.label).trim()
-      const url = asString(o.url).trim()
-      if (!label || !url) return null
-      return { label, url }
-    })
-    .filter((x): x is LabeledUrl => Boolean(x))
-  return links
 }
 
 export type PublicValidation = {

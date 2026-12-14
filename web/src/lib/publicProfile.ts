@@ -1,5 +1,6 @@
 import type { Locale } from './i18n.tsx'
 import type { CvAward, CvData, CvLink } from '../types/cv'
+import { normalizeExperience } from './experience'
 import { getMockPublicProfile } from './mockCv'
 
 function isHttpUrl(value: string) {
@@ -81,7 +82,7 @@ function normalizeCvDataFromCvData(input: unknown): Partial<CvData> {
     awards: normalizeAwards(obj.awards),
     // The public page can optionally show these if present in public JSON.
     credentials: Array.isArray(obj.credentials) ? (obj.credentials as any) : undefined,
-    experience: Array.isArray(obj.experience) ? (obj.experience as any) : undefined,
+    experience: Array.isArray(obj.experience) ? normalizeExperience(obj.experience) : undefined,
     projects: Array.isArray(obj.projects) ? (obj.projects as any) : undefined,
     education: Array.isArray(obj.education) ? (obj.education as any) : undefined,
   }

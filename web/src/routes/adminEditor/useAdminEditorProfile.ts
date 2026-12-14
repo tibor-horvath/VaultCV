@@ -6,6 +6,7 @@ import type {
   CredentialRow,
   EducationRow,
   ExperienceRow,
+  RoleRow,
   LinkRow,
   LocaleItem,
   OpenSourceDraft,
@@ -16,6 +17,8 @@ import type {
   PublicProjectFlags,
   PublicSectionsFlags,
 } from './types'
+import { normalizeExperience } from '../../lib/experience'
+import { experienceForSave, flagsFromPublicExperience, hasAnyExperienceFlag, rowsFromExperience } from './experienceRows'
 import {
   asArray,
   asObject,
@@ -39,7 +42,6 @@ import {
   hasAnyEnabledFlag,
   hasPrivateValidationErrors,
   hasPublicValidationErrors,
-  normalizeExperienceLinks,
   toErrorMessage,
 } from './editorRouteUtils'
 
@@ -399,39 +401,8 @@ export function useAdminEditorProfile(params: {
         const issuerLabelKey = `${issuer}|${label}`
         if (issuerLabelKey !== '|') publicCredByIssuerLabelKey.set(issuerLabelKey, o)
       }
-      const publicExpArr = asArray(parsedPublic.value.experience)
-      const publicExpByKey = new Map<string, Record<string, unknown>>()
-      for (const x of publicExpArr) {
-        const o = asObject(x)
-        const key = `${asString(o.company).trim()}|${asString(o.role).trim()}|${asString(o.start).trim()}|${asString(o.end).trim()}`
-        if (key !== '|||') publicExpByKey.set(key, o)
-      }
-      const privateExpArr = asArray(parsedPrivate.value.experience).map((x) => asObject(x))
-      const nextPublicExperience = privateExpArr.map((o) => {
-        const key = `${asString(o.company).trim()}|${asString(o.role).trim()}|${asString(o.start).trim()}|${asString(o.end).trim()}`
-        const pub = publicExpByKey.get(key) ?? null
-        if (!pub)
-          return {
-            company: false,
-            links: false,
-            role: false,
-            start: false,
-            end: false,
-            location: false,
-            skills: false,
-            highlights: false,
-          }
-        return {
-          company: typeof pub.company === 'string' && asString(pub.company).trim().length > 0,
-          links: Array.isArray(pub.links) && pub.links.length > 0,
-          role: typeof pub.role === 'string' && asString(pub.role).trim().length > 0,
-          start: typeof pub.start === 'string' && asString(pub.start).trim().length > 0,
-          end: typeof pub.end === 'string' && asString(pub.end).trim().length > 0,
-          location: typeof pub.location === 'string' && asString(pub.location).trim().length > 0,
-          skills: Array.isArray(pub.skills) && pub.skills.length > 0,
-          highlights: Array.isArray(pub.highlights) && pub.highlights.length > 0,
-        }
-      })
+      const privateExperience = normalizeExperience(parsedPrivate.value.experience)
+      const nextPublicExperience = flagsFromPublicExperience(privateExperience, normalizeExperience(parsedPublic.value.experience))
 
       const publicEduArr = asArray(parsedPublic.value.education)
       const publicEduByKey = new Map<string, Record<string, unknown>>()
@@ -524,20 +495,7 @@ export function useAdminEditorProfile(params: {
           _id: crypto.randomUUID(),
         }
       })
-      const nextExperience = asArray(parsedPrivate.value.experience).map((x) => {
-        const o = asObject(x)
-        return {
-          company: asString(o.company),
-          links: normalizeExperienceLinks(o.links),
-          role: asString(o.role),
-          start: asString(o.start),
-          end: asString(o.end),
-          location: asString(o.location) || undefined,
-          skills: asStringArray(o.skills),
-          highlights: asStringArray(o.highlights),
-          _id: crypto.randomUUID(),
-        }
-      })
+      const nextExperience = rowsFromExperience(privateExperience)
       const nextEducation = asArray(parsedPrivate.value.education).map((x) => {
         const o = asObject(x)
         return {
@@ -943,20 +901,18 @@ export function useAdminEditorProfile(params: {
 
       experience.forEach((e, idx) => {
         const company = (e.company ?? '').trim()
-        const role = (e.role ?? '').trim()
-        const start = (e.start ?? '').trim()
-        const end = (e.end ?? '').trim()
+        const roleHasAny = (r: RoleRow) =>
+          r.role.trim() || r.start.trim() || r.end.trim() || (r.skills ?? []).some(Boolean) || (r.highlights ?? []).some(Boolean)
         const hasAny =
           company ||
-          role ||
-          start ||
-          end ||
           (e.location ?? '').trim() ||
-          (e.skills ?? []).some(Boolean) ||
-          (e.highlights ?? []).some(Boolean) ||
-          (e.links ?? []).some((l) => (l.label ?? '').trim() || (l.url ?? '').trim())
+          (e.links ?? []).some((l) => (l.label ?? '').trim() || (l.url ?? '').trim()) ||
+          e.roles.some(roleHasAny)
         if (!hasAny) return
-        if (!company || !role) nextPrivateValidation.experience[idx] = t('adminValidationExperienceNeedsCompanyAndRole')
+        // Every role with content needs a title, and the company needs a name and at least one titled role.
+        const untitled = e.roles.some((r) => roleHasAny(r) && !r.role.trim())
+        if (!company || untitled || !e.roles.some((r) => r.role.trim()))
+          nextPrivateValidation.experience[idx] = t('adminValidationExperienceNeedsCompanyAndRole')
       })
 
       education.forEach((e, idx) => {
@@ -1038,17 +994,7 @@ export function useAdminEditorProfile(params: {
           ...(c.dateEarned?.trim() ? { dateEarned: c.dateEarned.trim() } : {}),
           ...(c.dateExpires?.trim() ? { dateExpires: c.dateExpires.trim() } : {}),
         }))
-      next.experience = experience
-        .filter((e) => e.company.trim() && e.role.trim())
-        .map((e) => {
-          const { _id, ...rest } = e
-          void _id
-          return {
-            ...rest,
-            skills: (e.skills ?? []).filter(Boolean),
-            highlights: (e.highlights ?? []).filter(Boolean),
-          }
-        })
+      next.experience = experienceForSave(experience)
       next.education = education
         .filter((e) => e.school.trim())
         .map((e) => {
@@ -1126,21 +1072,31 @@ export function useAdminEditorProfile(params: {
 
       experience.forEach((e, idx) => {
         const flags = publicExperience[idx]
-        if (!hasAnyEnabledFlag(flags)) return
+        if (!hasAnyExperienceFlag(flags) || !flags) return
         const company = (e.company ?? '').trim()
-        const role = (e.role ?? '').trim()
-        const start = (e.start ?? '').trim()
-        if (!flags?.company || !flags?.role || !flags?.start || !company || !role || !start) {
+        const roleFlagsOn = (ri: number) => Object.values(flags.roles[ri] ?? {}).some(Boolean)
+        // A public company needs its name, and every role with a public part needs its title and start.
+        const coreMissing =
+          !flags.company ||
+          !company ||
+          !e.roles.some((_, ri) => roleFlagsOn(ri)) ||
+          e.roles.some((r, ri) => roleFlagsOn(ri) && (!flags.roles[ri]?.role || !flags.roles[ri]?.start || !r.role.trim() || !r.start.trim()))
+        if (coreMissing) {
           nextValidation.experience[idx] = t('adminValidationPublicExperienceCoreRequired')
           return
         }
         const rowIssues: string[] = []
         const visibleLinks = (e.links ?? []).filter((link) => (link.label ?? '').trim() && (link.url ?? '').trim())
         if (flags.links && visibleLinks.length === 0) rowIssues.push(fieldToggledEmpty(t('adminCompanyLinks')))
-        if (flags.end && !(e.end ?? '').trim()) rowIssues.push(fieldToggledEmpty(t('adminEnd')))
         if (flags.location && !(e.location ?? '').trim()) rowIssues.push(fieldToggledEmpty(t('location')))
-        if (flags.skills && !(e.skills ?? []).length) rowIssues.push(fieldToggledEmpty(t('skills')))
-        if (flags.highlights && !(e.highlights ?? []).length) rowIssues.push(fieldToggledEmpty(t('adminHighlights')))
+        e.roles.forEach((r, ri) => {
+          const rf = flags.roles[ri]
+          if (!rf) return
+          const prefix = r.role.trim() ? `${r.role.trim()}: ` : ''
+          if (rf.end && !r.end.trim()) rowIssues.push(prefix + fieldToggledEmpty(t('adminEnd')))
+          if (rf.skills && !(r.skills ?? []).length) rowIssues.push(prefix + fieldToggledEmpty(t('skills')))
+          if (rf.highlights && !(r.highlights ?? []).length) rowIssues.push(prefix + fieldToggledEmpty(t('adminHighlights')))
+        })
         if (rowIssues.length) nextValidation.experience[idx] = rowIssues.join(' ')
       })
 

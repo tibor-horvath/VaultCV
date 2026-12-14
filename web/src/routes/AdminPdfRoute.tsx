@@ -9,6 +9,7 @@ import { enMessages, type MessageKey } from '../i18n/messages'
 import { getUiDictionary } from '../i18n/localeRegistry'
 import { fetchAuthMe, extractEmailFromPrincipal, readJsonOrNull, type ClientPrincipal } from '../lib/adminAuth'
 import { isValidCvPayload } from '../lib/apiTypes'
+import { withNormalizedExperience } from '../lib/experience'
 import { redirectToLogin } from '../lib/authRedirect'
 import { downloadCvPdf } from '../lib/downloadCvPdf'
 import { useI18n, type Locale } from '../lib/i18n'
@@ -155,7 +156,7 @@ export function AdminPdfRoute() {
       }
       const data = res.ok ? await readJsonOrNull<unknown>(res) : null
       if (!isValidCvPayload(data)) throw new Error()
-      const cv = data as CvData
+      const cv = withNormalizedExperience(data) as CvData
       const name = cv.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
       await downloadCvPdf({ cv, t: translatorFor(cvLocale), locale: cvLocale, variant, theme, fileBaseName: name })
     } catch {

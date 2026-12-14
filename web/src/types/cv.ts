@@ -33,17 +33,31 @@ export type CvCredential = {
   dateExpires?: string
 }
 
-export type CvExperience = {
-  /** Stable key for list rendering; optional when composite fields uniquely identify the row. */
+/** One role at a company: a title with its own dates, highlights and skills. */
+export type CvRole = {
+  /** Stable key for list rendering; optional when composite fields uniquely identify the role. */
   id?: string
-  company: string
-  links?: CvLink[]
   role: string
   start: string
   end?: string
-  location?: string
   skills?: string[]
   highlights: string[]
+}
+
+/**
+ * A stint at one company: the company's details once, then its roles, newest first. A promotion or
+ * a move to another project is another role here; leaving and coming back is another entry.
+ *
+ * Older CVs stored one flat entry per role (`company`, `role`, `start`… side by side); they are
+ * still read, see `normalizeExperience`.
+ */
+export type CvExperience = {
+  /** Stable key for list rendering; optional when composite fields uniquely identify the entry. */
+  id?: string
+  company: string
+  links?: CvLink[]
+  location?: string
+  roles: CvRole[]
 }
 
 export type CvProject = {

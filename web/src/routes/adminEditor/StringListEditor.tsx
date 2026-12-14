@@ -107,34 +107,22 @@ export function StringListEditor(props: {
 
           <div className={multilineItems ? 'space-y-2' : `grid grid-cols-1 gap-2 ${desktopColumns === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
             {normalizedItems.map((item, idx) => (
-              <div key={`${item}:${idx}`} className="grid grid-cols-[1fr_auto] items-start gap-2 rounded-field border border-line p-2">
+              <div key={idx} className="grid grid-cols-[1fr_auto] items-start gap-2 rounded-field border border-line p-2">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-surface-muted px-1 text-[11px] font-semibold text-ink-muted">
                     {idx + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    {multilineItems ? (
-                      <textarea
-                        rows={2}
-                        value={item}
-                        onChange={(e) => {
-                          const next = [...normalizedItems]
-                          next[idx] = e.target.value
-                          setItems(next.map((x) => x.trim()).filter(Boolean))
-                        }}
-                        className="w-full vc-field"
-                      />
-                    ) : (
-                      <input
-                        value={item}
-                        onChange={(e) => {
-                          const next = [...normalizedItems]
-                          next[idx] = e.target.value
-                          setItems(next.map((x) => x.trim()).filter(Boolean))
-                        }}
-                        className="w-full vc-field"
-                      />
-                    )}
+                    <ItemField
+                      value={item}
+                      multiline={multilineItems}
+                      onChange={(value) => {
+                        const next = [...normalizedItems]
+                        next[idx] = value
+                        setItems(next)
+                      }}
+                      onRemove={() => setItems(normalizedItems.filter((_, i) => i !== idx))}
+                    />
                   </div>
                 </div>
                 <div className="inline-flex gap-1 pt-0.5">
@@ -190,3 +178,49 @@ export function StringListEditor(props: {
   )
 }
 
+/**
+ * One editable row. While focused it keeps the raw text locally, so trailing
+ * spaces survive typing and clearing the field doesn't drop the row mid-edit;
+ * an empty row is removed on blur.
+ */
+function ItemField(props: {
+  value: string
+  multiline: boolean
+  onChange: (value: string) => void
+  onRemove: () => void
+}) {
+  const { value, multiline, onChange, onRemove } = props
+  const [editing, setEditing] = useState<string | null>(null)
+  const shown = editing ?? value
+
+  function handleChange(raw: string) {
+    setEditing(raw)
+    const trimmed = raw.trim()
+    if (trimmed && trimmed !== value) onChange(trimmed)
+  }
+
+  function handleBlur() {
+    const wasEmpty = editing !== null && !editing.trim()
+    setEditing(null)
+    if (wasEmpty) onRemove()
+  }
+
+  return multiline ? (
+    <textarea
+      rows={2}
+      value={shown}
+      onFocus={() => setEditing(value)}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={handleBlur}
+      className="w-full vc-field"
+    />
+  ) : (
+    <input
+      value={shown}
+      onFocus={() => setEditing(value)}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={handleBlur}
+      className="w-full vc-field"
+    />
+  )
+}

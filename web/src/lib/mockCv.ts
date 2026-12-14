@@ -68,14 +68,30 @@ function getMockCvEn(): LocalizedCvData {
           { label: 'website', url: 'https://example.com' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/example-co/' },
         ],
-        skills: ['React', 'TypeScript', 'Azure'],
-        role: 'Software Engineer',
-        start: '2023',
-        end: '2026',
         location: 'Remote',
-        highlights: [
-          'Built a token-gated CV SPA to keep personal data off the public web bundle.',
-          'Shipped a modern UI system with accessible components and fast builds.',
+        roles: [
+          {
+            id: 'exp-example-co-senior',
+            role: 'Senior Software Engineer',
+            start: '2025',
+            end: '2026',
+            skills: ['React', 'TypeScript', 'Azure'],
+            highlights: [
+              'Built a token-gated CV SPA to keep personal data off the public web bundle.',
+              'Shipped a modern UI system with accessible components and fast builds.',
+            ],
+          },
+          {
+            id: 'exp-example-co-engineer',
+            role: 'Software Engineer',
+            start: '2023',
+            end: '2025',
+            skills: ['C#', 'Azure', 'GitHub Actions'],
+            highlights: [
+              "Moved the team's services to Azure and set up their CI/CD pipelines.",
+              'Mentored two junior developers through their first production releases.',
+            ],
+          },
         ],
       },
       {
@@ -85,14 +101,19 @@ function getMockCvEn(): LocalizedCvData {
           { label: 'website', url: 'https://www.microsoft.com/' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/microsoft/' },
         ],
-        skills: ['Node.js', 'React', 'AWS'],
-        role: 'Full-stack Developer',
-        start: '2021',
-        end: '2023',
         location: 'City, Country',
-        highlights: [
-          'Delivered React + TypeScript features with a focus on performance and accessibility.',
-          'Improved developer experience via tooling, CI, and reusable UI components.',
+        roles: [
+          {
+            id: 'exp-contoso-role',
+            role: 'Full-stack Developer',
+            start: '2021',
+            end: '2023',
+            skills: ['Node.js', 'React', 'AWS'],
+            highlights: [
+              'Delivered React + TypeScript features with a focus on performance and accessibility.',
+              'Improved developer experience via tooling, CI, and reusable UI components.',
+            ],
+          },
         ],
       },
     ],
@@ -196,14 +217,30 @@ function getMockCvHu(): LocalizedCvData {
           { label: 'website', url: 'https://example.com' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/example-co/' },
         ],
-        skills: ['React', 'TypeScript', 'Azure'],
-        role: 'Szoftvermérnök',
-        start: '2023',
-        end: '2026',
         location: 'Remote',
-        highlights: [
-          'Tokennel védett CV SPA-t építettem, hogy a személyes adatok ne kerüljenek nyilvános web bundle-be.',
-          'Modern UI rendszert szállítottam akadálymentes komponensekkel és gyors builddel.',
+        roles: [
+          {
+            id: 'exp-example-co-senior',
+            role: 'Senior szoftvermérnök',
+            start: '2025',
+            end: '2026',
+            skills: ['React', 'TypeScript', 'Azure'],
+            highlights: [
+              'Tokennel védett CV SPA-t építettem, hogy a személyes adatok ne kerüljenek nyilvános web bundle-be.',
+              'Modern UI rendszert szállítottam akadálymentes komponensekkel és gyors builddel.',
+            ],
+          },
+          {
+            id: 'exp-example-co-engineer',
+            role: 'Szoftvermérnök',
+            start: '2023',
+            end: '2025',
+            skills: ['C#', 'Azure', 'GitHub Actions'],
+            highlights: [
+              'Azure-ra költöztettem a csapat szolgáltatásait, és felállítottam a CI/CD pipeline-okat.',
+              'Két junior fejlesztőt mentoráltam az első éles kiadásukig.',
+            ],
+          },
         ],
       },
       {
@@ -213,14 +250,19 @@ function getMockCvHu(): LocalizedCvData {
           { label: 'website', url: 'https://www.microsoft.com/' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/microsoft/' },
         ],
-        skills: ['Node.js', 'React', 'AWS'],
-        role: 'Full-stack Fejlesztő',
-        start: '2021',
-        end: '2023',
         location: 'Város, Ország',
-        highlights: [
-          'React + TypeScript funkciókat szállítottam teljesítmény és akadálymentesség fókuszban.',
-          'Javítottam a fejlesztői élményt toolinggal, CI-vel és újrafelhasználható UI komponensekkel.',
+        roles: [
+          {
+            id: 'exp-contoso-role',
+            role: 'Full-stack Fejlesztő',
+            start: '2021',
+            end: '2023',
+            skills: ['Node.js', 'React', 'AWS'],
+            highlights: [
+              'React + TypeScript funkciókat szállítottam teljesítmény és akadálymentesség fókuszban.',
+              'Javítottam a fejlesztői élményt toolinggal, CI-vel és újrafelhasználható UI komponensekkel.',
+            ],
+          },
         ],
       },
     ],
@@ -324,14 +366,30 @@ function getMockCvDe(): LocalizedCvData {
           { label: 'website', url: 'https://example.com' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/example-co/' },
         ],
-        skills: ['React', 'TypeScript', 'Azure'],
-        role: 'Softwareentwickler',
-        start: '2023',
-        end: '2026',
         location: 'Remote',
-        highlights: [
-          'Token-geschützte CV-SPA gebaut, damit persönliche Daten nicht im öffentlichen Web-Bundle landen.',
-          'Modernes UI-System mit barrierefreien Komponenten und schnellen Builds geliefert.',
+        roles: [
+          {
+            id: 'exp-example-co-senior',
+            role: 'Senior-Softwareentwickler',
+            start: '2025',
+            end: '2026',
+            skills: ['React', 'TypeScript', 'Azure'],
+            highlights: [
+              'Token-geschützte CV-SPA gebaut, damit persönliche Daten nicht im öffentlichen Web-Bundle landen.',
+              'Modernes UI-System mit barrierefreien Komponenten und schnellen Builds geliefert.',
+            ],
+          },
+          {
+            id: 'exp-example-co-engineer',
+            role: 'Softwareentwickler',
+            start: '2023',
+            end: '2025',
+            skills: ['C#', 'Azure', 'GitHub Actions'],
+            highlights: [
+              'Die Services des Teams nach Azure migriert und ihre CI/CD-Pipelines aufgebaut.',
+              'Zwei Junior-Entwickler bis zu ihren ersten Produktiv-Releases begleitet.',
+            ],
+          },
         ],
       },
       {
@@ -341,14 +399,19 @@ function getMockCvDe(): LocalizedCvData {
           { label: 'website', url: 'https://www.microsoft.com/' },
           { label: 'linkedin', url: 'https://www.linkedin.com/company/microsoft/' },
         ],
-        skills: ['Node.js', 'React', 'AWS'],
-        role: 'Full-Stack-Entwickler',
-        start: '2021',
-        end: '2023',
         location: 'Stadt, Land',
-        highlights: [
-          'React- und TypeScript-Features mit Fokus auf Performance und Barrierefreiheit geliefert.',
-          'Developer Experience durch Tooling, CI und wiederverwendbare UI-Komponenten verbessert.',
+        roles: [
+          {
+            id: 'exp-contoso-role',
+            role: 'Full-Stack-Entwickler',
+            start: '2021',
+            end: '2023',
+            skills: ['Node.js', 'React', 'AWS'],
+            highlights: [
+              'React- und TypeScript-Features mit Fokus auf Performance und Barrierefreiheit geliefert.',
+              'Developer Experience durch Tooling, CI und wiederverwendbare UI-Komponenten verbessert.',
+            ],
+          },
         ],
       },
     ],

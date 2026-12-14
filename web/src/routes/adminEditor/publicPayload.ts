@@ -13,6 +13,7 @@ import type {
   PublicSectionsFlags,
 } from './types'
 import { asString } from './utils'
+import { experienceForPublic } from './experienceRows'
 
 /** Everything in the editor that decides what the public CV shows. */
 export type PublicPayloadInput = {
@@ -116,29 +117,7 @@ export function buildPublicPayload(input: PublicPayloadInput): Record<string, un
     .filter(Boolean)
   if (publicCredOut.length) publicNext.credentials = publicCredOut
 
-  const publicExpOut = experience
-    .map((e, idx) => {
-      const flags = publicExperience[idx]
-      if (!flags) return null
-      if (!flags.company || !flags.role || !flags.start) return null
-      const company = (e.company ?? '').trim()
-      const role = (e.role ?? '').trim()
-      const start = (e.start ?? '').trim()
-      if (!company || !role || !start) return null
-      const out: Record<string, unknown> = { company, role, start }
-      if (flags.end && (e.end ?? '').trim()) out.end = (e.end ?? '').trim()
-      if (flags.location && (e.location ?? '').trim()) out.location = (e.location ?? '').trim()
-      if (flags.links) {
-        const links = (e.links ?? [])
-          .map((link) => ({ label: (link.label ?? '').trim(), url: (link.url ?? '').trim() }))
-          .filter((link) => link.label && link.url)
-        if (links.length) out.links = links
-      }
-      if (flags.skills && (e.skills ?? []).length) out.skills = (e.skills ?? []).filter(Boolean)
-      if (flags.highlights && (e.highlights ?? []).length) out.highlights = (e.highlights ?? []).filter(Boolean)
-      return out
-    })
-    .filter(Boolean)
+  const publicExpOut = experienceForPublic(experience, publicExperience)
   if (publicExpOut.length) publicNext.experience = publicExpOut
 
   const publicEduOut = education
