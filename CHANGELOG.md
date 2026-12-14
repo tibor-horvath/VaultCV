@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.0](https://github.com/tibor-horvath/VaultCV/compare/v1.15.0...v1.16.0) (2026-12-14)
+
+
+### Features
+
+* admin editor redesign ([#104](https://github.com/tibor-horvath/VaultCV/issues/104)) ([827b02d](https://github.com/tibor-horvath/VaultCV/commit/827b02d7ee4f88ad51cc0baf890e1b4ca29f9a31))
+
 ## [1.15.0](https://github.com/tibor-horvath/VaultCV/compare/v1.14.0...v1.15.0) (2026-12-10)
 
 
