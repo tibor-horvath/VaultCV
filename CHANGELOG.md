@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.1](https://github.com/tibor-horvath/VaultCV/compare/v1.18.0...v1.18.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **demo:** keep the visitor's light/dark theme across reloads ([#110](https://github.com/tibor-horvath/VaultCV/issues/110)) ([6ffd869](https://github.com/tibor-horvath/VaultCV/commit/6ffd8690846f0fe5d0df82b704bcf36456b86310))
+
 ## [1.18.0](https://github.com/tibor-horvath/VaultCV/compare/v1.17.0...v1.18.0) (2026-12-14)
 
 
