@@ -12,7 +12,10 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { SortableRow } from './SortableRow'
 import { DragHandle } from './DragHandle'
+import { EntrySummary } from './EntrySummary'
+import { countPublicFlags, entryBodyClass, entryDetailsClass, entrySummaryClass } from './entryCard'
 import { ChipListEditor } from './ChipListEditor'
+import { SectionTitle } from './SectionTitle'
 
 const PROJECT_LINK_LABEL_OPTIONS = ['demo', 'github', 'gitlab', 'docs', 'video', 'case-study', 'npm', 'pypi', 'app-store', 'play-store'] as const
 const CUSTOM_OPTION = '__custom__'
@@ -28,7 +31,7 @@ export function ProjectsSection(props: {
   setOpenSource: (updater: (cur: OpenSourceDraft) => OpenSourceDraft) => void
 }) {
   const { t } = useI18n()
-  const { projects, setProjects, publicProjects, setPublicProjects, isMobile, rowErrors, openSource, setOpenSource } = props
+  const { projects, setProjects, publicProjects, setPublicProjects, rowErrors, openSource, setOpenSource } = props
 
   const [lastAddedId, setLastAddedId] = useState<string | null>(null)
 
@@ -66,9 +69,7 @@ export function ProjectsSection(props: {
   return (
     <section className="space-y-4 rounded-card border border-line bg-surface p-5">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line bg-surface px-5 py-2 backdrop-blur md:static md:mx-0 md:border-b-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-0">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <FolderKanban className="h-4 w-4 shrink-0" /> {t('projects')}
-        </div>
+        <SectionTitle icon={<FolderKanban className="h-4 w-4 shrink-0" />}>{t('projects')}</SectionTitle>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -88,17 +89,21 @@ export function ProjectsSection(props: {
         {projects.map((p, idx) => (
           <SortableRow key={p._id} id={p._id}>
           <div id={`project-row-${p._id}`} className="group flex items-start gap-1">
-            <DragHandle className="mt-3" />
+            <DragHandle className="mt-5" />
             <details
               id={`project-details-${p._id}`}
-              open={!isMobile}
-              className="min-w-0 flex-1 rounded-field border border-line bg-surface p-4"
+              name="project-entries"
+              className={entryDetailsClass}
             >
-            <summary className="cursor-pointer list-none text-xs font-semibold text-ink-muted md:hidden">
-              <span className="mr-2 inline-block w-3 text-center transition-transform group-open:rotate-90">{'>'}</span>
-              {t('adminProjectItem')} {idx + 1}: {(p.name || t('adminUntitled')).slice(0, 60)}
+            <summary className={entrySummaryClass}>
+              <EntrySummary
+                title={p.name}
+                subtitle={(p.tags ?? []).slice(0, 4).join(' · ')}
+                {...countPublicFlags(publicProjects[idx])}
+                error={rowErrors?.[idx]}
+              />
             </summary>
-            <div className="mt-2 space-y-2 md:mt-0">
+            <div className={entryBodyClass}>
               <div className="flex justify-end">
                 <ConfirmButton
                   label={t('adminRemoveProject')}
@@ -114,9 +119,16 @@ export function ProjectsSection(props: {
                 />
               </div>
               {rowErrors?.[idx] ? <div className="text-[11px] text-critical-soft-ink">{rowErrors[idx]}</div> : null}
-              <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                  {t('adminName')}
+              <div className="flex flex-col gap-1">
+                <div className="flex min-h-7 items-center justify-between gap-2">
+                  <label htmlFor={`project-name-${p._id}`} className="text-xs font-medium text-ink-muted">
+                    {t('adminName')}
+                  </label>
+                  <ToggleButton
+                    pressed={Boolean(publicProjects[idx]?.name)}
+                    onClick={() => setPublicProjects((cur) => cur.map((x, i) => (i === idx ? { ...x, name: !x.name } : x)))}
+                  />
+                </div>
                   <input
                     id={`project-name-${p._id}`}
                     value={p.name}
@@ -124,13 +136,6 @@ export function ProjectsSection(props: {
                     className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
                     placeholder={t('adminName')}
                   />
-                </label>
-                <div className="pt-5">
-                  <ToggleButton
-                    pressed={Boolean(publicProjects[idx]?.name)}
-                    onClick={() => setPublicProjects((cur) => cur.map((x, i) => (i === idx ? { ...x, name: !x.name } : x)))}
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-[1fr_auto] items-start gap-2">
@@ -149,22 +154,23 @@ export function ProjectsSection(props: {
                 </div>
               </div>
 
-              <div className="grid grid-cols-[1fr_auto] items-start gap-2">
-                <label className="flex w-full flex-col gap-1 text-xs font-medium text-ink-muted">
-                  {t('adminDescription')}
-                  <textarea
-                    rows={4}
-                    value={p.description}
-                    onChange={(ev) => setProjects((cur) => cur.map((x, i) => (i === idx ? { ...x, description: ev.target.value } : x)))}
-                    className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
-                  />
-                </label>
-                <div className="pt-5">
+              <div className="flex flex-col gap-1">
+                <div className="flex min-h-7 items-center justify-between gap-2">
+                  <label htmlFor={`project-description-${p._id}`} className="text-xs font-medium text-ink-muted">
+                    {t('adminDescription')}
+                  </label>
                   <ToggleButton
                     pressed={Boolean(publicProjects[idx]?.description)}
                     onClick={() => setPublicProjects((cur) => cur.map((x, i) => (i === idx ? { ...x, description: !x.description } : x)))}
                   />
                 </div>
+                  <textarea
+                    id={`project-description-${p._id}`}
+                    rows={4}
+                    value={p.description}
+                    onChange={(ev) => setProjects((cur) => cur.map((x, i) => (i === idx ? { ...x, description: ev.target.value } : x)))}
+                    className="w-full rounded-field border border-line bg-surface px-3 py-2 text-sm"
+                  />
               </div>
 
               <div className="space-y-2 rounded-field border border-line p-3">

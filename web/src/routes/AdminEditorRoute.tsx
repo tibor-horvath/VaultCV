@@ -51,6 +51,7 @@ export function AdminEditorRoute() {
       onAddLocale={editor.handleAddLocale}
       isLocaleEnabled={editor.isLocaleEnabled}
       onToggleLocaleEnabled={editor.setIsLocaleEnabled}
+      disabledLocales={editor.disabledLocales}
       hasUnsavedChanges={editor.isDirty}
       loading={editor.loading}
       saving={editor.isSaving}
@@ -116,6 +117,8 @@ export function AdminEditorRoute() {
       awardRowErrors={mergeRowErrors(undefined, editor.privateValidation.awards)}
       isMobile={editor.isMobile}
       onSave={() => void editor.save()}
+      onDiscard={editor.discard}
+      publicPreviewPayload={editor.publicPreviewPayload}
     />
   )
 }

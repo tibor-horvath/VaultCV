@@ -3,6 +3,7 @@ import { TentTree } from 'lucide-react'
 import type { PublicSectionsFlags } from './types'
 import { ChipListEditor } from './ChipListEditor'
 import { useI18n } from '../../lib/i18n'
+import { SectionTitle } from './SectionTitle'
 
 export function HobbiesInterestsSection(props: {
   hobbiesInterests: string[]
@@ -16,11 +17,8 @@ export function HobbiesInterestsSection(props: {
   return (
     <section className="space-y-4 rounded-card border border-line bg-surface p-5">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line bg-surface px-5 py-2 backdrop-blur md:static md:mx-0 md:border-b-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-0">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <TentTree className="h-4 w-4 shrink-0" /> {t('adminHobbiesAndInterests')}
-        </div>
+        <SectionTitle icon={<TentTree className="h-4 w-4 shrink-0" />}>{t('adminHobbiesAndInterests')}</SectionTitle>
         <ToggleButton
-          label={t('adminPublic')}
           pressed={publicSections.hobbiesInterests}
           onClick={() => setPublicSections((cur) => ({ ...cur, hobbiesInterests: !cur.hobbiesInterests }))}
         />

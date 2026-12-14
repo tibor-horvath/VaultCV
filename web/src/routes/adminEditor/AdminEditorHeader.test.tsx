@@ -14,7 +14,7 @@ function renderHeader(
   hasUnsavedChanges: boolean,
   setLocale = vi.fn(),
   onOpenReorderSheet?: () => void,
-  opts: { isLocaleEnabled?: boolean; onToggleLocaleEnabled?: () => void } = {},
+  opts: { isLocaleEnabled?: boolean; onToggleLocaleEnabled?: () => void; onDiscard?: () => void; disabledLocales?: string[] } = {},
 ) {
   const isLocaleEnabled = opts.isLocaleEnabled ?? true
   const onToggleLocaleEnabled = opts.onToggleLocaleEnabled ?? vi.fn()
@@ -36,10 +36,12 @@ function renderHeader(
             onAddLocale={() => {}}
             isLocaleEnabled={isLocaleEnabled}
             onToggleLocaleEnabled={onToggleLocaleEnabled}
+            disabledLocales={opts.disabledLocales}
             hasUnsavedChanges={hasUnsavedChanges}
             loading={false}
             saving={false}
             onSave={() => {}}
+            onDiscard={opts.onDiscard}
             onOpenReorderSheet={onOpenReorderSheet}
           />
         </LocaleProvider>
@@ -61,12 +63,36 @@ afterEach(() => {
 })
 
 describe('AdminEditorHeader', () => {
-  it('binds locale label to select input', () => {
-    renderHeader(false)
-    const label = document.querySelector('label[for="admin-editor-locale-select"]') as HTMLLabelElement
-    const select = document.getElementById('admin-editor-locale-select') as HTMLSelectElement
-    expect(label).toBeTruthy()
-    expect(select).toBeTruthy()
+  it('shows one button per CV language and switches language on click', () => {
+    const { setLocale } = renderHeader(false)
+    const group = document.querySelector('[role="group"][aria-label="CV language"]') as HTMLElement
+    expect(group).toBeTruthy()
+    const english = Array.from(group.querySelectorAll('button')).find((b) => b.textContent?.startsWith('English')) as HTMLButtonElement
+    const german = Array.from(group.querySelectorAll('button')).find((b) => b.textContent?.startsWith('Deutsch')) as HTMLButtonElement
+    expect(english.getAttribute('aria-pressed')).toBe('true')
+    expect(german.getAttribute('aria-pressed')).toBe('false')
+    act(() => {
+      german.click()
+    })
+    expect(setLocale).toHaveBeenCalledWith('de')
+  })
+
+  it('offers Discard only when there are unsaved changes', () => {
+    const onDiscard = vi.fn()
+    renderHeader(false, vi.fn(), undefined, { onDiscard })
+    expect(document.body.textContent).toContain('All changes saved')
+    expect(Array.from(document.querySelectorAll('button')).some((b) => b.textContent === 'Discard')).toBe(false)
+  })
+
+  it('calls onDiscard when Discard is clicked', () => {
+    const onDiscard = vi.fn()
+    renderHeader(true, vi.fn(), undefined, { onDiscard })
+    expect(document.body.textContent).toContain('Unsaved changes')
+    const discard = Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'Discard') as HTMLButtonElement
+    act(() => {
+      discard.click()
+    })
+    expect(onDiscard).toHaveBeenCalledTimes(1)
   })
 
   it('blocks back navigation when unsaved changes are not confirmed', () => {
@@ -92,20 +118,16 @@ describe('AdminEditorHeader', () => {
     expect(onOpenReorderSheet).toHaveBeenCalledTimes(1)
   })
 
-  it('renders toggle button showing Enabled when isLocaleEnabled is true', () => {
+  it('renders toggle button showing Live when isLocaleEnabled is true', () => {
     renderHeader(false, vi.fn(), undefined, { isLocaleEnabled: true })
-    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) =>
-      node.textContent?.includes('Enabled'),
-    ) as HTMLButtonElement
+    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) => node.textContent === 'Live') as HTMLButtonElement
     expect(toggleButton).toBeTruthy()
     expect(toggleButton.getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('renders toggle button showing Disabled when isLocaleEnabled is false', () => {
+  it('renders toggle button showing Hidden when isLocaleEnabled is false', () => {
     renderHeader(false, vi.fn(), undefined, { isLocaleEnabled: false })
-    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) =>
-      node.textContent?.includes('Disabled'),
-    ) as HTMLButtonElement
+    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) => node.textContent === 'Hidden') as HTMLButtonElement
     expect(toggleButton).toBeTruthy()
     expect(toggleButton.getAttribute('aria-pressed')).toBe('false')
   })
@@ -113,13 +135,19 @@ describe('AdminEditorHeader', () => {
   it('calls onToggleLocaleEnabled with new value when toggle is clicked', () => {
     const onToggleLocaleEnabled = vi.fn()
     renderHeader(false, vi.fn(), undefined, { isLocaleEnabled: true, onToggleLocaleEnabled })
-    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) =>
-      node.textContent?.includes('Enabled'),
-    ) as HTMLButtonElement
+    const toggleButton = Array.from(document.querySelectorAll('button')).find((node) => node.textContent === 'Live') as HTMLButtonElement
     act(() => {
       toggleButton.click()
     })
     expect(onToggleLocaleEnabled).toHaveBeenCalledTimes(1)
     expect(onToggleLocaleEnabled).toHaveBeenCalledWith(false)
+  })
+
+  it('shows Live or Hidden on every CV language', () => {
+    renderHeader(false, vi.fn(), undefined, { disabledLocales: ['de'] })
+    const german = document.querySelector('button[data-locale="de"]') as HTMLButtonElement
+    expect(german.textContent).toContain('Hidden')
+    const englishGroup = (document.querySelector('button[data-locale="en"]') as HTMLButtonElement).parentElement as HTMLElement
+    expect(englishGroup.textContent).toContain('Live')
   })
 })

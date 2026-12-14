@@ -20,14 +20,14 @@ const ORDER: SectionKey[] = [
   'honorsAwards',
 ]
 
-function renderSidebar(setSectionOrder = vi.fn()) {
+function renderSidebar(setSectionOrder = vi.fn(), onSelect?: (key: string) => void) {
   mountedContainer = document.createElement('div')
   document.body.appendChild(mountedContainer)
   mountedRoot = createRoot(mountedContainer)
   act(() => {
     mountedRoot!.render(
       <LocaleProvider>
-        <SectionOrderSidebar sectionOrder={ORDER} setSectionOrder={setSectionOrder} />
+        <SectionOrderSidebar sectionOrder={ORDER} setSectionOrder={setSectionOrder} onSelect={onSelect} />
       </LocaleProvider>,
     )
   })
@@ -53,8 +53,13 @@ describe('SectionOrderSidebar', () => {
     expect(document.body.textContent).toContain('Projects')
   })
 
-  it('scrolls to a section when a section label is clicked', () => {
-    renderSidebar()
+  it('expands and then scrolls to a section when a section label is clicked', () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb(0)
+      return 0
+    })
+    const onSelect = vi.fn()
+    renderSidebar(vi.fn(), onSelect)
     const target = document.createElement('section')
     target.setAttribute('data-section', 'credentials')
     target.scrollIntoView = vi.fn()
@@ -69,7 +74,9 @@ describe('SectionOrderSidebar', () => {
       credentialsButton.click()
     })
 
+    expect(onSelect).toHaveBeenCalledWith('credentials')
     expect(target.scrollIntoView).toHaveBeenCalledTimes(1)
     target.remove()
+    rafSpy.mockRestore()
   })
 })

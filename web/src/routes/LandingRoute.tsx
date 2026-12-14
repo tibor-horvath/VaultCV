@@ -1,23 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import {
-  Award,
-  BriefcaseBusiness,
-  GraduationCap,
-  Languages,
-  LayoutGrid,
-  LibraryBig,
-  ShieldCheck,
-  TentTree,
-} from 'lucide-react'
-import { AwardsList } from '../components/cv/AwardsList'
 import { BasicsCard } from '../components/cv/BasicsCard'
-import { EducationList } from '../components/cv/EducationList'
-import { ExperienceList } from '../components/cv/ExperienceList'
-import { ProjectsGrid } from '../components/cv/ProjectsGrid'
-import { SkillsChips } from '../components/cv/SkillsChips'
-import { GroupedCredentials } from '../components/cv/GroupedCredentials'
-import { Section } from '../components/cv/Section'
+import { PublicCvSections } from '../components/cv/PublicCvSections'
 import { fetchPublicCvProfile } from '../lib/publicProfile'
 import { useDocumentFavicon } from '../lib/favicon'
 import { useAppView } from '../lib/appView'
@@ -32,23 +16,13 @@ import { setStoredAccessCode } from '../lib/accessSession'
 import { fetchCv } from '../lib/api'
 import { fetchProfileScopedLocales } from '../lib/profileLocaleAvailability'
 import type { CvData } from '../types/cv'
-import { normalizeSectionOrder } from '../lib/sectionOrder'
+import { toPublicLandingCv } from '../lib/publicLandingCv'
 
 const EMPTY_LOCALES: readonly string[] = []
 
 function getPublicText(value: string | undefined, fallback: string) {
   const normalized = value?.trim()
   return normalized ? normalized : fallback
-}
-
-function sanitizePublicBasicsForLanding(input: CvData['basics'] | undefined): CvData['basics'] {
-  if (!input) return { name: '', headline: '' }
-  return {
-    ...input,
-    // Always private in public landing mode.
-    email: undefined,
-    mobile: undefined,
-  }
 }
 
 export function LandingRoute() {
@@ -165,24 +139,9 @@ export function LandingRoute() {
     )
   }
 
-  const basics = sanitizePublicBasicsForLanding(publicCv.basics)
-  const links = publicCv.links ?? []
-  const publicCredentials = (publicCv.credentials ?? []).map((credential) => ({
-    ...credential,
-    // Always private on public landing.
-    dateEarned: undefined,
-    dateExpires: undefined,
-  }))
-  const publicEducation = (publicCv.education ?? []).map((entry) => ({
-    ...entry,
-    // Always private on public landing.
-    gpa: undefined,
-    honors: undefined,
-    thesisTitle: undefined,
-    advisor: undefined,
-  }))
+  const landingCv = toPublicLandingCv(publicCv)
+  const { basics, links } = landingCv
   const showPublicPhoto = Boolean(basics.photoAlt?.trim() || basics.photoUrl?.trim())
-  const orderedSections = normalizeSectionOrder(publicCv.sectionOrder)
 
   return (
     <div className="mx-auto w-full space-y-5">
@@ -217,67 +176,7 @@ export function LandingRoute() {
             </div>
 
             <div className="row-start-3 min-w-0 space-y-5 motion-safe:animate-fade-in lg:col-start-1 lg:row-start-2">
-              {orderedSections.map((key) => {
-                if (key === 'credentials' && publicCredentials.length) {
-                  return (
-                    <Section key="credentials" title={t('credentials')} icon={<ShieldCheck className="h-4 w-4" />}>
-                      <GroupedCredentials credentials={publicCredentials} t={t} showDates={false} />
-                    </Section>
-                  )
-                }
-                if (key === 'skillsLanguages') {
-                  return (
-                    <div key="skillsLanguages" className="space-y-5">
-                      {publicCv.skills?.length ? (
-                        <Section title={t('skills')} icon={<LibraryBig className="h-4 w-4" />}>
-                          <SkillsChips items={publicCv.skills} />
-                        </Section>
-                      ) : null}
-                      {publicCv.languages?.length ? (
-                        <Section title={t('languages')} icon={<Languages className="h-4 w-4" />}>
-                          <SkillsChips items={publicCv.languages} />
-                        </Section>
-                      ) : null}
-                    </div>
-                  )
-                }
-                if (key === 'experience' && publicCv.experience?.length) {
-                  return (
-                    <Section key="experience" title={t('experience')} icon={<BriefcaseBusiness className="h-4 w-4" />}>
-                      <ExperienceList items={publicCv.experience} />
-                    </Section>
-                  )
-                }
-                if (key === 'projects' && publicCv.projects?.length) {
-                  return (
-                    <Section key="projects" title={t('projects')} icon={<LayoutGrid className="h-4 w-4" />}>
-                      <ProjectsGrid items={publicCv.projects} />
-                    </Section>
-                  )
-                }
-                if (key === 'education' && publicEducation.length) {
-                  return (
-                    <Section key="education" title={t('education')} icon={<GraduationCap className="h-4 w-4" />}>
-                      <EducationList items={publicEducation} />
-                    </Section>
-                  )
-                }
-                if (key === 'hobbiesInterests' && publicCv.hobbiesInterests?.length) {
-                  return (
-                    <Section key="hobbiesInterests" title={t('hobbiesInterests')} icon={<TentTree className="h-4 w-4" />}>
-                      <SkillsChips items={publicCv.hobbiesInterests} />
-                    </Section>
-                  )
-                }
-                if (key === 'honorsAwards' && publicCv.awards?.length) {
-                  return (
-                    <Section key="honorsAwards" title={t('honorsAwards')} icon={<Award className="h-4 w-4" />}>
-                      <AwardsList items={publicCv.awards} />
-                    </Section>
-                  )
-                }
-                return null
-              })}
+              <PublicCvSections publicCv={landingCv} />
             </div>
           </>
         ) : (

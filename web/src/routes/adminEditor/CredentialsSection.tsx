@@ -10,6 +10,7 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { SortableRow } from './SortableRow'
 import { DragHandle } from './DragHandle'
+import { SectionTitle } from './SectionTitle'
 
 const ISSUER_OPTIONS = ['microsoft', 'aws', 'google', 'school', 'language', 'other'] as const
 const CUSTOM_OPTION = '__custom__'
@@ -43,9 +44,7 @@ export function CredentialsSection(props: {
   return (
     <section className="space-y-4 rounded-card border border-line bg-surface p-5">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line bg-surface px-5 py-2 backdrop-blur md:static md:mx-0 md:border-b-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-0">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-          <BadgeCheck className="h-4 w-4 shrink-0" /> {t('credentials')}
-        </div>
+        <SectionTitle icon={<BadgeCheck className="h-4 w-4 shrink-0" />}>{t('credentials')}</SectionTitle>
         <div className="flex items-center gap-2">
           <button
             type="button"

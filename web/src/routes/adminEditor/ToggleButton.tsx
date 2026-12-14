@@ -12,10 +12,11 @@ export function ToggleButton(props: { pressed: boolean; onClick: () => void; tit
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className={`inline-flex items-center gap-1 rounded-field border px-2 py-1 text-[11px] font-semibold ${
+      // Hidden is a normal, safe state in a privacy-first editor, so it reads as neutral rather than as an error.
+      className={`vc-focusable inline-flex min-h-7 items-center gap-1 rounded-field px-2 py-1 text-[11px] font-medium transition-colors ${
         pressed
-          ? 'border-positive/40 bg-positive-soft text-positive-soft-ink hover:bg-positive-soft'
-          : 'border-red-300/70 bg-critical-soft text-critical-soft-ink hover:bg-red-100'
+          ? 'bg-positive-soft text-positive-soft-ink hover:bg-positive-soft/80'
+          : 'bg-surface-muted text-ink-muted hover:bg-surface-sunken hover:text-ink'
       }`}
       title={props.title ?? (pressed ? pressedLabel : unpressedLabel)}
     >
