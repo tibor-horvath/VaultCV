@@ -117,9 +117,24 @@ describe('SiteFooter', () => {
     expect(el.textContent).toMatch(/v\d+\.\d+\.\d+/)
   })
 
-  it('leaves the brandmark slot empty, so the divider hides, when the html sanitizes to nothing', () => {
+  it('keeps the source link named on a phone, where it shows only its icon', () => {
+    const el = render(undefined)
+    const source = Array.from(el.querySelectorAll('a')).find((a) => a.querySelector('.sr-only'))!
+    expect(source.querySelector('.sr-only')!.textContent).not.toBe('')
+  })
+
+  it('lays out the phone footer around the brandmark when there is one', () => {
+    const el = render({ type: 'image', src: LIGHT })
+    expect(el.querySelector('footer p')!.className).toContain('row-start-4')
+    expect(cookieChip(el).chip.className).toContain('max-sm:border-transparent')
+  })
+
+  it('lays the footer out as if there were no brandmark when the html sanitizes to nothing', () => {
     const el = render({ type: 'html', html: '<script>alert(1)</script>' })
-    const slot = el.querySelector('footer p')!.previousElementSibling!
-    expect(slot.childElementCount).toBe(0)
+    const copyright = el.querySelector('footer p')!
+    expect(copyright.previousElementSibling).toBeNull()
+    expect(copyright.className).not.toContain('border-l')
+    expect(copyright.className).toContain('row-start-3')
+    expect(cookieChip(el).chip.className).not.toContain('max-sm:border-transparent')
   })
 })

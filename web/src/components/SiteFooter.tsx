@@ -7,10 +7,15 @@ import { sanitizeBrandmarkHtml, type Brandmark as BrandmarkData } from '../lib/s
 import type { ThemePreference } from '../lib/theme'
 import { cn } from './ui/cn'
 
+/** The html of an html brandmark in the active theme's variant, sanitized; empty for an image mark. */
+function useSafeBrandmarkHtml(brandmark: BrandmarkData | undefined, theme: ThemePreference) {
+  const html = brandmark?.type === 'html' ? (theme === 'dark' && brandmark.htmlDark) || brandmark.html : ''
+  return useMemo(() => (html ? sanitizeBrandmarkHtml(html) : ''), [html])
+}
+
 /** The admin's footer mark, in the variant for the active theme (falling back to the light one). */
 export function Brandmark({ brandmark, theme }: { brandmark: BrandmarkData; theme: ThemePreference }) {
-  const html = brandmark.type === 'html' ? (theme === 'dark' && brandmark.htmlDark) || brandmark.html : ''
-  const safeHtml = useMemo(() => (html ? sanitizeBrandmarkHtml(html) : ''), [html])
+  const safeHtml = useSafeBrandmarkHtml(brandmark, theme)
 
   if (brandmark.type === 'html') {
     if (!safeHtml) return null
@@ -36,9 +41,10 @@ export function Brandmark({ brandmark, theme }: { brandmark: BrandmarkData; them
 /**
  * The cookie notice as a quiet chip that states the gist, opening the full explanation in a popover
  * above it. The site sets one strictly necessary cookie, so there is nothing to consent to — only to
- * disclose. Escape or a click outside closes it.
+ * disclose. Escape or a click outside closes it. `bare` drops the chip's outline on a phone, where it
+ * sits in a line of plain text rather than beside other buttons.
  */
-export function CookieNotice() {
+export function CookieNotice({ bare = false, className }: { bare?: boolean; className?: string }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const detailId = useId()
@@ -65,7 +71,7 @@ export function CookieNotice() {
   }, [open])
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={cn('relative', className)}>
       <button
         ref={buttonRef}
         type="button"
@@ -75,6 +81,7 @@ export function CookieNotice() {
         className={cn(
           'vc-focusable inline-flex min-h-11 items-center gap-2 rounded-full border bg-surface px-3.5 text-xs font-medium text-ink-muted hover:border-line-strong hover:text-ink',
           open ? 'border-line-strong text-ink' : 'border-line',
+          bare && 'max-sm:-ml-1.5 max-sm:border-transparent max-sm:bg-transparent max-sm:px-1.5 max-sm:text-ink',
         )}
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-positive-soft-ink" aria-hidden="true" />
@@ -105,12 +112,18 @@ export function CookieNotice() {
   )
 }
 
+/** On a phone each link is a 44px outlined icon button; from `sm` up it is plain text in the bar. */
 const footerLinkClass =
-  'vc-focusable inline-flex min-h-11 items-center gap-2 rounded-field text-xs font-medium text-ink-muted hover:text-ink'
+  'vc-focusable inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-field border border-line bg-surface text-xs font-medium text-ink-muted hover:text-ink sm:border-transparent sm:bg-transparent'
 
 /**
- * One bar under a hairline: who made it on the left (the admin's brandmark and the copyright), what
- * the site does with your data and where it comes from on the right. On a phone the two halves stack.
+ * From `sm` up, one bar under a hairline: who made it on the left (the admin's brandmark and the
+ * copyright), what the site does with your data and where it comes from on the right.
+ *
+ * On a phone it is a compact grid. With a brandmark: the mark and the icon links share the top row,
+ * then a hairline, then the cookie notice beside the version, then the copyright. Without one, the
+ * cookie chip takes the mark's place beside the links, and the copyright and version close it off.
+ * One set of elements serves both layouts, placed by the grid on a phone and by flex order above.
  */
 export function SiteFooter({
   brandmark,
@@ -124,42 +137,60 @@ export function SiteFooter({
   const { t } = useI18n()
   const brand = getBrand()
   const currentYear = new Date().getFullYear()
+  // An html brandmark can sanitize to nothing; lay the footer out by what will actually render.
+  const safeHtml = useSafeBrandmarkHtml(brandmark, theme)
+  const hasMark = brandmark ? (brandmark.type === 'html' ? Boolean(safeHtml) : Boolean(brandmark.src)) : false
 
   return (
     <footer className={className}>
-      <div className="flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-        <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
-          {/* An html brandmark can sanitize to nothing, so the divider keys off what actually rendered. */}
-          <div className="max-w-full empty:hidden">
-            {brandmark ? <Brandmark brandmark={brandmark} theme={theme} /> : null}
+      <div
+        className={cn(
+          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t border-line pt-5',
+          'sm:flex sm:flex-wrap sm:gap-x-2 sm:gap-y-3',
+          hasMark ? 'gap-y-3.5' : 'gap-y-3',
+        )}
+      >
+        {hasMark && brandmark ? (
+          <div className="col-start-1 row-start-1 min-w-0 justify-self-start sm:order-1 sm:mr-3 [&_img]:max-w-full">
+            <Brandmark brandmark={brandmark} theme={theme} />
           </div>
-          <p className="text-xs text-ink-subtle sm:[div:not(:empty)+&]:border-l sm:[div:not(:empty)+&]:border-line sm:[div:not(:empty)+&]:py-1.5 sm:[div:not(:empty)+&]:pl-5">
-            &copy; {currentYear} {brand.copyrightName}. {t('footerRights')}
-          </p>
+        ) : null}
+        <p
+          className={cn(
+            'col-span-2 text-xs text-ink-subtle sm:order-2',
+            hasMark ? 'row-start-4 -mt-2.5 sm:mt-0 sm:border-l sm:border-line sm:py-1.5 sm:pl-5' : 'row-start-3',
+          )}
+        >
+          &copy; {currentYear} {brand.copyrightName}. {t('footerRights')}
+        </p>
+        <CookieNotice
+          bare={hasMark}
+          className={cn('col-start-1 justify-self-start sm:order-3 sm:ml-auto', hasMark ? 'row-start-3 -mt-1.5 sm:mt-0' : 'row-start-1')}
+        />
+        <span className="col-span-2 row-start-2 h-px bg-line sm:hidden" aria-hidden="true" />
+        {/* The links stay one group, so a narrow screen never strands the LinkedIn icon alone. */}
+        <div className="col-start-2 row-start-1 flex items-center gap-x-2 sm:order-4">
+          <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
+          <a className={cn(footerLinkClass, 'sm:px-2.5')} href={brand.repoUrl} target="_blank" rel="noreferrer">
+            <SiGithubIcon className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">{brand.name}</span>
+            <span className="hidden rounded-md border border-line px-1.5 py-px font-mono text-2xs text-ink-subtle sm:inline">
+              v{brand.version}
+            </span>
+          </a>
+          <a className={footerLinkClass} href={brand.linkedInUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <SiLinkedinIcon className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <CookieNotice />
-          {/* The links wrap as one group, so a narrow screen never strands the LinkedIn icon alone. */}
-          <div className="flex items-center gap-x-1 sm:gap-x-2">
-            <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-            <a className={cn(footerLinkClass, 'px-2.5')} href={brand.repoUrl} target="_blank" rel="noreferrer">
-              <SiGithubIcon className="h-4 w-4" aria-hidden="true" />
-              <span>{brand.name}</span>
-              <span className="rounded-md border border-line px-1.5 py-px font-mono text-2xs text-ink-subtle">
-                v{brand.version}
-              </span>
-            </a>
-            <a
-              className={cn(footerLinkClass, 'w-11 justify-center')}
-              href={brand.linkedInUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-            >
-              <SiLinkedinIcon className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+        {/* On a phone the version leaves the icon-only source link and sits on its own. */}
+        <span
+          className={cn(
+            'font-mono text-2xs text-ink-subtle sm:hidden',
+            hasMark ? 'col-start-2 row-start-3 -mt-1.5 justify-self-end' : 'col-span-2 row-start-4 -mt-1.5',
+          )}
+        >
+          {brand.name} v{brand.version}
+        </span>
       </div>
     </footer>
   )
