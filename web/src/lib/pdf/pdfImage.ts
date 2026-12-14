@@ -1,10 +1,13 @@
+import type { MonogramGlyphs } from './monogram'
+
 const IMAGE_FETCH_TIMEOUT_MS = 15000
 const DATA_URL_IMAGE_TIMEOUT_MS = 8000
 
 /** react-pdf `<Image>` decodes JPEG and PNG only — an SVG data URL must fall back to vector art. */
 const PROFILE_PHOTO_RASTER = { maxSidePx: 768, mimeType: 'image/jpeg', quality: 0.9 } as const
 
-export type PdfProfilePhoto = { kind: 'image'; src: string } | { kind: 'fallback' }
+/** `glyphs`: the placeholder's initials as outlines, when they could be resolved (see `monogram.ts`). */
+export type PdfProfilePhoto = { kind: 'image'; src: string } | { kind: 'fallback'; glyphs?: MonogramGlyphs }
 
 function readBlobAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

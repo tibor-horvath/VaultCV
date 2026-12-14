@@ -1,5 +1,5 @@
 import { StyleSheet } from '@react-pdf/renderer'
-import { color, font, gutter, margin, pt } from './tokens'
+import { color, font, margin, pt } from './tokens'
 
 /**
  * Printed CV styles. Values are CSS px from the design comp, run through `pt()`.
@@ -87,30 +87,33 @@ export const s = StyleSheet.create({
   // --- sections -----------------------------------------------------------
   body: { paddingTop: pt(26) },
   section: { marginBottom: pt(26) },
-  /** Label in the gutter, content beside it. */
-  gutterRow: { flexDirection: 'row' },
-  gutterRowSpaced: { flexDirection: 'row', marginTop: pt(8) },
-  gutterCell: { width: gutter.width, marginRight: gutter.gap },
-  mainCell: { flex: 1 },
-  /** Matches the 21px line box of body text so labels sit on the first line of their content. */
+  labeledBlockSpaced: { marginTop: pt(12) },
+  /** A 21px line box, the same as body text, which also spaces the label from its content. */
   label: {
     fontSize: pt(12),
     fontWeight: 600,
     lineHeight: 1.75,
-    letterSpacing: pt(1.2),
+    // Wider tracking makes PDF text extraction split the word into letters ("C O N TA C T"), so
+    // applicant tracking systems miss the heading. pt(0.9) already splits; keep this at or below pt(0.6).
+    letterSpacing: pt(0.5),
     textTransform: 'uppercase',
     color: color.accent,
   },
   bodyText: { fontSize: pt(14), lineHeight: 1.5, color: color.body },
 
   // --- dated entries (experience, education) --------------------------------
-  entry: { flexDirection: 'row', marginTop: pt(16) },
-  entryDates: { fontSize: pt(13), fontWeight: 600, lineHeight: 1.62, color: color.text },
-  entryPlace: { fontSize: pt(13), lineHeight: 1.5, color: color.muted },
+  entry: { marginTop: pt(16) },
+  entryMeta: { fontSize: pt(13), lineHeight: 1.5, color: color.muted },
+  entryDates: { fontWeight: 600, color: color.text },
   entryTitle: { fontSize: pt(15), lineHeight: 1.4, color: color.muted },
   entryTitleStrong: { fontWeight: 600, color: color.ink },
   entryDetail: { marginTop: pt(4), fontSize: pt(14), lineHeight: 1.5, color: color.body },
   tagLine: { marginTop: pt(6), fontSize: pt(13), lineHeight: 1.5, color: color.muted },
+  // A company with several roles: the roles sit indented behind a hairline under the company.
+  groupCompany: { fontSize: pt(15), fontWeight: 700, lineHeight: 1.4, color: color.ink },
+  groupRoles: { marginTop: pt(6), paddingLeft: pt(12), borderLeftWidth: 1, borderLeftColor: color.rule },
+  groupRole: { marginTop: pt(10) },
+  groupRoleFirst: { marginTop: 0 },
 
   bulletList: { marginTop: pt(4) },
   bulletRow: { flexDirection: 'row', marginTop: pt(3) },
@@ -137,7 +140,6 @@ export const s = StyleSheet.create({
   listRowLast: { borderBottomWidth: 0 },
   listRowText: { flex: 1, fontSize: pt(14), lineHeight: 1.5, color: color.muted },
   listRowStrong: { fontWeight: 600, color: color.text },
-  listRowDate: { marginLeft: pt(16), fontSize: pt(13), lineHeight: 1.62, color: color.muted },
 
   // --- footer -------------------------------------------------------------
   footer: {
@@ -160,5 +162,4 @@ export const s = StyleSheet.create({
     fontSize: 7,
     color: color.footer,
   },
-  footerLink: { fontSize: 7, color: color.link, textDecoration: 'none' },
 })

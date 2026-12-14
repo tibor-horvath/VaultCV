@@ -1,12 +1,13 @@
 import { Fragment } from 'react'
-import { Document, Link, Page, Text, View } from '@react-pdf/renderer'
+import { Document, Page, Text, View } from '@react-pdf/renderer'
 import type { CvData } from '../../../../types/cv'
 import { getBrand } from '../../../../lib/brand'
-import { buildPdfGeneratedAtFooterParts } from '../../../../lib/pdfFooter'
+import { buildPdfGeneratedOn } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
 import type { PdfProfilePhoto } from '../../../../lib/pdf/pdfImage'
+import type { PdfModernLayout, PdfThemeId } from '../../../../lib/pdfThemes'
 import { s } from '../../../../lib/pdf/styles'
 import { PdfHeader, PdfRunningHead } from './PdfHeader'
 import type { PdfT } from './primitives'
@@ -27,6 +28,10 @@ export type CvPdfDocumentProps = {
   locale: string
   photo: PdfProfilePhoto
   generatedAt?: Date
+  /** Colors of the Modern layout; the Print layout has none. Defaults to `DEFAULT_PDF_THEME`. */
+  theme?: PdfThemeId
+  /** Arrangement of the Modern layout; the Print layout ignores it. Defaults to `sidebar`. */
+  layout?: PdfModernLayout
 }
 
 function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date, locale: string) {
@@ -59,7 +64,7 @@ export function CvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocume
   const brand = getBrand()
   // One timestamp for both the footer and the credential expiry cut-off.
   const now = generatedAt ?? new Date()
-  const footer = buildPdfGeneratedAtFooterParts(now, brand)
+  const generatedOn = buildPdfGeneratedOn(now, locale, t('pdfGeneratedOn'))
   const orderedSections = normalizePrintSectionOrder(cv.sectionOrder)
 
   return (
@@ -93,15 +98,7 @@ export function CvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocume
           fixed
           style={s.footerGenerated}
           render={({ pageNumber, totalPages }) =>
-            pageNumber !== totalPages ? null : (
-              <>
-                {footer.prefix}
-                <Link src={footer.url} style={s.footerLink}>
-                  {footer.url}
-                </Link>
-                {footer.suffix}
-              </>
-            )
+            pageNumber !== totalPages ? null : generatedOn
           }
         />
       </Page>

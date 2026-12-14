@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AdminEditorHeader } from './AdminEditorHeader'
 import { LocaleProvider } from '../../lib/i18n'
+import { ThemeProvider } from '../../lib/themeContext'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -25,6 +26,7 @@ function renderHeader(
     mountedRoot!.render(
       <MemoryRouter>
         <LocaleProvider>
+          <ThemeProvider>
           <AdminEditorHeader
             locale="en"
             locales={[
@@ -44,6 +46,7 @@ function renderHeader(
             onDiscard={opts.onDiscard}
             onOpenReorderSheet={onOpenReorderSheet}
           />
+          </ThemeProvider>
         </LocaleProvider>
       </MemoryRouter>,
     )

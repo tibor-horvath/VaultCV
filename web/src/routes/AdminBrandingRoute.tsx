@@ -1,10 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Check, Info, Moon, Palette, Trash2, Upload } from 'lucide-react'
-import { Link, Navigate } from 'react-router-dom'
-import { LanguageSelector } from '../components/LanguageSelector'
+import { Info, Moon, Trash2, Upload } from 'lucide-react'
+import { Navigate } from 'react-router-dom'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { SiteFooter } from '../components/SiteFooter'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { cn } from '../components/ui/cn'
@@ -29,7 +27,7 @@ import { useSiteBranding } from '../lib/siteBrandingContext'
 import type { MessageKey } from '../i18n/messages'
 import type { ThemePreference } from '../lib/theme'
 import { useTheme } from '../lib/themeContext'
-import { AdminPageHeader } from './AdminPageHeader'
+import { AdminSaveControls, AdminTopBar } from './adminShared/AdminTopBar'
 
 type MarkType = 'none' | 'image' | 'html'
 
@@ -333,7 +331,6 @@ export function AdminBrandingRoute() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [savedNotice, setSavedNotice] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
   const [fileErrors, setFileErrors] = useState<Partial<Record<'favicon' | 'image', string>>>({})
   const [showDarkHtml, setShowDarkHtml] = useState(false)
@@ -395,7 +392,6 @@ export function AdminBrandingRoute() {
 
   const update = (patch: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...patch }))
-    setSavedNotice(false)
   }
 
   async function acceptFile(
@@ -431,7 +427,8 @@ export function AdminBrandingRoute() {
         method: 'PUT',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json', accept: 'application/json', 'x-cv-admin': '1' },
-        body: JSON.stringify(draftBranding),
+        // The PDF theme is set on the PDF page; keep it as stored.
+        body: JSON.stringify(saved?.pdfTheme ? { ...draftBranding, pdfTheme: saved.pdfTheme } : draftBranding),
       })
       if (res.status === 401) {
         redirectToLogin('/admin/branding')
@@ -444,7 +441,6 @@ export function AdminBrandingRoute() {
       setDraft(draftFromBranding(next))
       setBranding(next)
       setShowErrors(false)
-      setSavedNotice(true)
     } catch (e: unknown) {
       setSaveError(e instanceof Error && e.message ? e.message : t('adminBrandingSaveFailed'))
     } finally {
@@ -486,36 +482,30 @@ export function AdminBrandingRoute() {
   const imageError = fileErrors.image ?? visibleErrors.image
 
   return (
-    <div className="w-full space-y-6 py-2">
-      <div className="space-y-3">
-        <Link
-          to="/admin"
-          className="vc-focusable inline-flex min-h-8 items-center gap-1.5 rounded-sm text-sm font-medium text-ink-muted hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t('adminPortal')}
-        </Link>
-        <AdminPageHeader
-          title={t('adminBranding')}
-          icon={<Palette className="h-5 w-5 text-ink-subtle" aria-hidden="true" />}
-          signedInEmail={extractEmailFromPrincipal(me)}
-          actions={
-            <>
-              <LanguageSelector />
-              <ThemeToggle />
-              <Button
-                size="sm"
-                onClick={() => {
-                  window.location.href = '/.auth/logout'
-                }}
-              >
-                {t('adminSignOut')}
-              </Button>
-            </>
-          }
-        />
-        <p className="max-w-2xl text-sm text-ink-muted">{t('adminBrandingIntro')}</p>
-      </div>
+    <div className="w-full space-y-6 pb-2">
+      <AdminTopBar
+        page="branding"
+        signedInEmail={extractEmailFromPrincipal(me)}
+        hasUnsavedChanges={isDirty}
+        actions={
+          saved === null ? null : (
+            <AdminSaveControls
+              isDirty={isDirty}
+              saving={saving}
+              saveLabel={t('adminBrandingSave')}
+              onSave={() => void save()}
+              onDiscard={discard}
+            />
+          )
+        }
+      />
+      <p className="max-w-2xl text-sm text-ink-muted">{t('adminBrandingIntro')}</p>
+
+      {saveError ? (
+        <p role="alert" className="rounded-field border border-critical/25 bg-critical-soft px-4 py-3 text-sm text-critical-soft-ink">
+          {saveError}
+        </p>
+      ) : null}
 
       {loadError ? (
         <p role="alert" className="rounded-field border border-critical/25 bg-critical-soft px-4 py-3 text-sm text-critical-soft-ink">
@@ -776,37 +766,6 @@ export function AdminBrandingRoute() {
         </div>
       )}
 
-      {saved !== null && (isDirty || saveError || savedNotice) ? (
-        <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="status" aria-live="polite" className="text-sm font-medium">
-              {saveError ? (
-                <span className="text-critical-soft-ink">{saveError}</span>
-              ) : isDirty ? (
-                <span className="inline-flex items-center gap-2 text-caution-soft-ink">
-                  <span className="h-2 w-2 rounded-full bg-caution" aria-hidden="true" />
-                  {t('adminBrandingUnsaved')}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2 text-positive-soft-ink">
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  {t('adminBrandingSaved')}
-                </span>
-              )}
-            </div>
-            {isDirty ? (
-              <div className="flex gap-2">
-                <Button onClick={discard} disabled={saving}>
-                  {t('adminBrandingDiscard')}
-                </Button>
-                <Button variant="primary" busy={saving} iconLeft={<Check className="h-4 w-4" aria-hidden="true" />} onClick={() => void save()}>
-                  {t('adminBrandingSave')}
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
     </div>
   )
 }

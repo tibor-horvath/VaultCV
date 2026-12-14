@@ -17,8 +17,8 @@ export function AppShell() {
   const isAdminEditor = pathname === '/admin/editor' || pathname.startsWith('/admin/editor/')
   const isAdminDashboard = pathname === '/admin'
   const isAdminShare = pathname === '/admin/share' || pathname.startsWith('/admin/share/')
-  const isAdminBranding = pathname === '/admin/branding'
-  const isCompactAdmin = isAdminDashboard || isAdminShare || isAdminBranding
+  const isAdminSettings = pathname === '/admin/branding' || pathname === '/admin/pdf'
+  const isCompactAdmin = isAdminDashboard || isAdminShare || isAdminSettings
   const contentMaxClass = isPdfExport
     ? 'max-w-6xl'
     : isAdminEditor
@@ -31,7 +31,7 @@ export function AppShell() {
   useCustomFavicon()
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-canvas">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-canvas">
       {/*
         Backdrop wash. One accent hue at low opacity instead of the previous cyan + violet pair —
         it reads as depth rather than decoration, and never competes with content for attention.

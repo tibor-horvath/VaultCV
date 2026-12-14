@@ -1,6 +1,7 @@
 import type { LocalizedCvData } from '../types/localization'
 import type { ApiClient, ApiErrorCode, ApiResult } from './apiTypes'
 import { isValidCvPayload, mapServerMessageToCode } from './apiTypes'
+import { withNormalizedExperience } from './experience'
 
 export class RealApiClient implements ApiClient {
   async fetchCv(locale: string): Promise<ApiResult<LocalizedCvData>> {
@@ -45,7 +46,7 @@ export class RealApiClient implements ApiClient {
       const expSeconds = Number.parseInt(expHeader, 10)
       const sessionExpiresAt =
         Number.isFinite(expSeconds) && expSeconds > 0 ? new Date(expSeconds * 1000).toISOString() : undefined
-      return { ok: true, data, sessionExpiresAt }
+      return { ok: true, data: withNormalizedExperience(data), sessionExpiresAt }
     } catch {
       return { ok: false, status: 500, code: 'invalid_json_response' }
     }

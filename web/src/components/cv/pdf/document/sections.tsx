@@ -1,17 +1,19 @@
 import { Text, View } from '@react-pdf/renderer'
-import type { CvAward, CvCredential, CvEducation, CvExperience, CvOpenSourceRepo, CvProject } from '../../../../types/cv'
+import type { CvAward, CvCredential, CvEducation, CvExperience, CvOpenSourceRepo, CvProject, CvRole } from '../../../../types/cv'
 import { repoMetaLine } from '../../../../lib/openSource'
-import { highlightChildKey, stableEducationKey, stableExperienceKey } from '../../../../lib/cvKeys'
+import { highlightChildKey, stableEducationKey, stableExperienceKey, stableRoleKey } from '../../../../lib/cvKeys'
+import { companySpan } from '../../../../lib/experience'
 import { s } from '../../../../lib/pdf/styles'
 import {
   PdfBullets,
   PdfDatedEntry,
-  PdfGutterRow,
+  PdfLabeledBlock,
   PdfListRow,
   PdfSectionHeading,
   type PdfT,
 } from './primitives'
 import { hasText, joinDot } from '../../../../lib/pdf/text'
+import { pt } from '../../../../lib/pdf/tokens'
 import { credentialDates, credentialKey, dateRange, issuerDetail, orderCredentials } from './format'
 
 /**
@@ -22,9 +24,9 @@ import { credentialDates, credentialKey, dateRange, issuerDetail, orderCredentia
 export function PdfSummary({ summary, t }: { summary: string; t: PdfT }) {
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('profile')}>
+      <PdfLabeledBlock label={t('profile')}>
         <Text style={s.bodyText}>{summary}</Text>
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -36,14 +38,14 @@ export function PdfSkillsLanguages({ skills, languages, t }: { skills: string[];
   return (
     <View style={s.section} wrap={false}>
       {skillLine ? (
-        <PdfGutterRow label={t('skills')}>
+        <PdfLabeledBlock label={t('skills')}>
           <Text style={s.bodyText}>{skillLine}</Text>
-        </PdfGutterRow>
+        </PdfLabeledBlock>
       ) : null}
       {languageLine ? (
-        <PdfGutterRow label={t('languages')} spaced={Boolean(skillLine)}>
+        <PdfLabeledBlock label={t('languages')} spaced={Boolean(skillLine)}>
           <Text style={s.bodyText}>{languageLine}</Text>
-        </PdfGutterRow>
+        </PdfLabeledBlock>
       ) : null}
     </View>
   )
@@ -54,37 +56,82 @@ export function PdfInlineSection({ title, items }: { title: string; items: strin
   if (!line) return null
   return (
     <View style={s.section} wrap={false}>
-      <PdfGutterRow label={title}>
+      <PdfLabeledBlock label={title}>
         <Text style={s.bodyText}>{line}</Text>
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
 
+function PdfRoleBody({ role, rowKey }: { role: CvRole; rowKey: string }) {
+  const tags = joinDot(role.skills ?? [])
+  return (
+    <>
+      <PdfBullets items={role.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
+      {tags ? <Text style={s.tagLine}>{tags}</Text> : null}
+    </>
+  )
+}
+
+/**
+ * A company with several roles prints the company once, with the span of all its roles, and the
+ * roles indented beneath it. Every role keeps its own title and dates as text.
+ */
 export function PdfExperience({ experience, t }: { experience: CvExperience[]; t: PdfT }) {
   return (
     <View style={s.section}>
       <PdfSectionHeading>{t('experience')}</PdfSectionHeading>
-      {experience.map((x) => {
-        const rowKey = stableExperienceKey(x)
-        const tags = joinDot(x.skills ?? [])
-        return (
-          <PdfDatedEntry
-            key={rowKey}
-            dates={dateRange(x.start, x.end, t)}
-            place={x.location}
-            title={
-              <>
-                <Text style={s.entryTitleStrong}>{x.role}</Text>
-                {hasText(x.company) ? ` · ${x.company.trim()}` : ''}
-              </>
-            }
-          >
-            <PdfBullets items={x.highlights ?? []} keyFor={(idx) => highlightChildKey(rowKey, idx)} />
-            {tags ? <Text style={s.tagLine}>{tags}</Text> : null}
-          </PdfDatedEntry>
-        )
-      })}
+      {experience
+        .filter((x) => x.roles.length)
+        .map((x) => {
+          const companyKey = stableExperienceKey(x)
+          if (x.roles.length === 1) {
+            const role = x.roles[0]!
+            return (
+              <PdfDatedEntry
+                key={companyKey}
+                dates={dateRange(role.start, role.end, t)}
+                place={x.location}
+                title={
+                  <>
+                    <Text style={s.entryTitleStrong}>{role.role}</Text>
+                    {hasText(x.company) ? ` · ${x.company.trim()}` : ''}
+                  </>
+                }
+              >
+                <PdfRoleBody role={role} rowKey={stableRoleKey(companyKey, role)} />
+              </PdfDatedEntry>
+            )
+          }
+          const span = companySpan(x.roles)
+          return (
+            <View key={companyKey} style={s.entry}>
+              <View minPresenceAhead={pt(96)}>
+                <Text style={s.groupCompany}>{x.company.trim()}</Text>
+                <Text style={s.entryMeta}>
+                  <Text style={s.entryDates}>{dateRange(span.start, span.end, t)}</Text>
+                  {hasText(x.location) ? ` · ${x.location.trim()}` : ''}
+                </Text>
+              </View>
+              <View style={s.groupRoles}>
+                {x.roles.map((role, i) => {
+                  const rowKey = stableRoleKey(companyKey, role)
+                  return (
+                    <View key={rowKey} style={i === 0 ? [s.groupRole, s.groupRoleFirst] : s.groupRole}>
+                      <View minPresenceAhead={pt(48)}>
+                        <Text style={[s.entryTitle, s.entryTitleStrong]}>{role.role}</Text>
+                      </View>
+                      <Text style={s.entryMeta}>
+                        <Text style={s.entryDates}>{dateRange(role.start, role.end, t)}</Text>
+                      </Text>
+                      <PdfRoleBody role={role} rowKey={rowKey} />
+                    </View>
+                  )
+                })}
+              </View>
+            </View>
+          )
+        })}
     </View>
   )
 }
@@ -129,7 +176,7 @@ export function PdfProjects({
   const metaOpts = { locale, otherLabel: t('other'), sinceTemplate: t('repoSince') }
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('projects')}>
+      <PdfLabeledBlock label={t('projects')}>
         {/* A group label shares one unbreakable block with its first entry, so a page break
             never leaves the label alone at the bottom of a page. */}
         {repos.map((r, i) => {
@@ -154,7 +201,7 @@ export function PdfProjects({
             item
           )
         })}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -212,7 +259,7 @@ export function PdfCredentials({ credentials, t }: { credentials: CvCredential[]
   const ordered = orderCredentials(credentials)
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('credentials')}>
+      <PdfLabeledBlock label={t('credentials')}>
         {ordered.map((c, i) => (
           <PdfListRow
             key={credentialKey(c, i)}
@@ -223,7 +270,7 @@ export function PdfCredentials({ credentials, t }: { credentials: CvCredential[]
             last={i === ordered.length - 1}
           />
         ))}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }
@@ -232,7 +279,7 @@ export function PdfAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
   const awardKey = (a: CvAward, i: number) => a.id ?? `${a.title}:${a.issuer ?? ''}:${a.year ?? ''}:${i}`
   return (
     <View style={s.section}>
-      <PdfGutterRow label={t('honorsAwards')}>
+      <PdfLabeledBlock label={t('honorsAwards')}>
         {awards.map((a, i) => (
           <PdfListRow
             key={awardKey(a, i)}
@@ -243,7 +290,7 @@ export function PdfAwards({ awards, t }: { awards: CvAward[]; t: PdfT }) {
             last={i === awards.length - 1}
           />
         ))}
-      </PdfGutterRow>
+      </PdfLabeledBlock>
     </View>
   )
 }

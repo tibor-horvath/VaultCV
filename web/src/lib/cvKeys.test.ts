@@ -7,9 +7,7 @@ describe('stableExperienceKey', () => {
       stableExperienceKey({
         id: 'x',
         company: 'A',
-        role: 'B',
-        start: '2020',
-        highlights: [],
+        roles: [{ role: 'B', start: '2020', highlights: [] }],
       }),
     ).toBe('x')
   })
@@ -17,19 +15,13 @@ describe('stableExperienceKey', () => {
   it('builds deterministic key when id missing', () => {
     const a = stableExperienceKey({
       company: 'Co',
-      role: 'Dev',
-      start: '2020',
-      end: '2021',
       location: 'Remote',
-      highlights: [],
+      roles: [{ role: 'Dev', start: '2020', end: '2021', highlights: [] }],
     })
     const b = stableExperienceKey({
       company: 'Co',
-      role: 'Dev',
-      start: '2020',
-      end: '2021',
       location: 'Remote',
-      highlights: [],
+      roles: [{ role: 'Dev', start: '2020', end: '2021', highlights: [] }],
     })
     expect(a).toBe(b)
     expect(a).toContain('Co')

@@ -54,7 +54,7 @@ describe('formatting', () => {
   })
 
   it('builds the PDF meta line', () => {
-    expect(repoMetaLine(repo, { locale: 'en', otherLabel: 'Other', sinceTemplate: 'Since {date}' })).toBe('C# 100% · MIT · Since Oct 2024')
+    expect(repoMetaLine(repo, { locale: 'en', otherLabel: 'Other', sinceTemplate: 'Since {date}' })).toBe('C# · MIT · Since Oct 2024')
     expect(repoMetaLine({ ...repo, languages: [], license: undefined }, { locale: 'en', otherLabel: 'Other', sinceTemplate: '{date} óta' })).toBe(
       'Oct 2024 óta',
     )

@@ -1,10 +1,16 @@
-import type { CvEducation, CvExperience } from '../types/cv'
+import type { CvEducation, CvExperience, CvRole } from '../types/cv'
 
 const SEP = '\u0001'
 
 export function stableExperienceKey(x: CvExperience): string {
   if (x.id != null && x.id !== '') return x.id
-  return ['exp', x.company, x.role, x.start, x.end ?? '', x.location ?? ''].join(SEP)
+  const first = x.roles[0]
+  return ['exp', x.company, first?.role ?? '', first?.start ?? '', x.location ?? ''].join(SEP)
+}
+
+export function stableRoleKey(companyKey: string, r: CvRole): string {
+  if (r.id != null && r.id !== '') return r.id
+  return [companyKey, 'role', r.role, r.start, r.end ?? ''].join(SEP)
 }
 
 export function stableEducationKey(e: CvEducation): string {

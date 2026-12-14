@@ -1,8 +1,8 @@
 import { readBrandingJson, writeBrandingJson } from './profileBlobStore'
 
 /**
- * Site branding the admin can change at runtime: the tab icon and an optional brandmark in the
- * footer (e.g. a "Built by" badge).
+ * Site branding the admin can change at runtime: the tab icon, an optional brandmark in the
+ * footer (e.g. a "Built by" badge) and the color theme of the Modern PDF.
  *
  * Images travel as base64 data URLs inside the JSON document, so the public site needs no extra
  * endpoints and the CSP (`img-src data:`) already allows them. The brandmark can instead be an HTML
@@ -13,9 +13,23 @@ export type Brandmark =
   | { type: 'image'; src: string; srcDark?: string; alt?: string; href?: string }
   | { type: 'html'; html: string; htmlDark?: string }
 
+/** Mirrors `PDF_THEMES` in `web/src/lib/pdfThemes.ts`; the palettes themselves live there. */
+export const PDF_THEMES = ['indigo', 'teal', 'graphite', 'burgundy', 'forest'] as const
+export type PdfThemeId = (typeof PDF_THEMES)[number]
+const DEFAULT_PDF_THEME: PdfThemeId = 'indigo'
+
+/** Mirrors `PDF_MODERN_LAYOUTS` in `web/src/lib/pdfThemes.ts`. */
+export const PDF_MODERN_LAYOUTS = ['sidebar', 'banner', 'timeline'] as const
+export type PdfModernLayout = (typeof PDF_MODERN_LAYOUTS)[number]
+const DEFAULT_PDF_LAYOUT: PdfModernLayout = 'sidebar'
+
 export type Branding = {
   favicon?: string
   brandmark?: Brandmark
+  /** Absent means the default theme. */
+  pdfTheme?: PdfThemeId
+  /** Absent means the default (sidebar) layout of the Modern PDF. */
+  pdfLayout?: PdfModernLayout
 }
 
 export const MAX_FAVICON_BYTES = 64 * 1024
@@ -157,6 +171,15 @@ export function parseBranding(value: unknown): Parsed<Branding> {
   const brandmark = parseBrandmark(raw.brandmark)
   if (!brandmark.ok) return brandmark
   if (brandmark.value) branding.brandmark = brandmark.value
+
+  // Lenient on purpose: this parser also reads the stored document back, and a theme that is
+  // later retired must fall back to the default rather than invalidate the favicon and brandmark.
+  if (typeof raw.pdfTheme === 'string' && raw.pdfTheme !== DEFAULT_PDF_THEME && (PDF_THEMES as readonly string[]).includes(raw.pdfTheme)) {
+    branding.pdfTheme = raw.pdfTheme as PdfThemeId
+  }
+  if (typeof raw.pdfLayout === 'string' && raw.pdfLayout !== DEFAULT_PDF_LAYOUT && (PDF_MODERN_LAYOUTS as readonly string[]).includes(raw.pdfLayout)) {
+    branding.pdfLayout = raw.pdfLayout as PdfModernLayout
+  }
 
   return { ok: true, value: branding }
 }

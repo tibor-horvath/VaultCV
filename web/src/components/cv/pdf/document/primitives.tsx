@@ -18,7 +18,7 @@ export function PdfLabel({ children }: { children: ReactNode }) {
  */
 const SECTION_HEADING_MIN_AHEAD = pt(140)
 
-/** Full-width label above dated entries, whose gutter is taken by the dates. */
+/** Label above dated entries, demanding room for the first entry so it never sits alone. */
 export function PdfSectionHeading({ children }: { children: ReactNode }) {
   return (
     <View minPresenceAhead={SECTION_HEADING_MIN_AHEAD}>
@@ -27,8 +27,12 @@ export function PdfSectionHeading({ children }: { children: ReactNode }) {
   )
 }
 
-/** Label in the gutter, content beside it. */
-export function PdfGutterRow({
+/**
+ * Label above its content, both full width. Labels used to sit in a gutter beside the content, but
+ * text extraction read that gutter as a column of its own, so applicant tracking systems saw the
+ * labels detached from their sections.
+ */
+export function PdfLabeledBlock({
   label,
   spaced = false,
   children,
@@ -38,11 +42,11 @@ export function PdfGutterRow({
   children: ReactNode
 }) {
   return (
-    <View style={spaced ? s.gutterRowSpaced : s.gutterRow}>
-      <View style={s.gutterCell}>
+    <View style={spaced ? s.labeledBlockSpaced : undefined}>
+      <View minPresenceAhead={pt(48)}>
         <PdfLabel>{label}</PdfLabel>
       </View>
-      <View style={s.mainCell}>{children}</View>
+      {children}
     </View>
   )
 }
@@ -66,8 +70,10 @@ export function PdfBullets({ items, keyFor }: { items: string[]; keyFor: (index:
 }
 
 /**
- * Dates and place in the gutter; title, detail and bullets beside them. The title demands room for
- * its first lines of detail so it never sits alone at the foot of a page.
+ * Title, then dates and place on one line, then detail and bullets: a single column, in reading
+ * order. Dates pinned to the right margin looked tidier, but text extraction read them as a column
+ * of their own and moved them away from their entries. The title demands room for its first lines
+ * of detail so it never sits alone at the foot of a page.
  */
 export function PdfDatedEntry({
   dates,
@@ -82,21 +88,22 @@ export function PdfDatedEntry({
 }) {
   return (
     <View style={s.entry}>
-      <View style={s.gutterCell}>
-        {hasText(dates) ? <Text style={s.entryDates}>{dates}</Text> : null}
-        {hasText(place) ? <Text style={s.entryPlace}>{place}</Text> : null}
+      <View minPresenceAhead={pt(48)}>
+        <Text style={s.entryTitle}>{title}</Text>
       </View>
-      <View style={s.mainCell}>
-        <View minPresenceAhead={pt(48)}>
-          <Text style={s.entryTitle}>{title}</Text>
-        </View>
-        {children}
-      </View>
+      {hasText(dates) || hasText(place) ? (
+        <Text style={s.entryMeta}>
+          {hasText(dates) ? <Text style={s.entryDates}>{dates}</Text> : null}
+          {hasText(dates) && hasText(place) ? ' · ' : ''}
+          {hasText(place) ? place.trim() : ''}
+        </Text>
+      ) : null}
+      {children}
     </View>
   )
 }
 
-/** A compact row with the name on the left and a date pinned right (credentials, awards). */
+/** A compact row: name, detail and date on one line (credentials, awards). */
 export function PdfListRow({
   strong,
   detail,
@@ -115,8 +122,8 @@ export function PdfListRow({
       <Text style={s.listRowText}>
         <Text style={s.listRowStrong}>{strong}</Text>
         {hasText(detail) ? ` · ${detail}` : ''}
+        {hasText(date) ? ` · ${date}` : ''}
       </Text>
-      {hasText(date) ? <Text style={s.listRowDate}>{date}</Text> : null}
     </View>
   )
 }

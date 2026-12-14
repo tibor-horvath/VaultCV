@@ -14,9 +14,27 @@ function input(overrides: Partial<PublicPayloadInput> = {}): PublicPayloadInput 
     sectionOrder: ['experience', 'skillsLanguages'],
     links: [],
     credentials: [],
-    experience: [{ _id: 'a', company: 'Contoso', role: 'Dev', start: '2020', end: '2022', location: 'Remote' }],
+    experience: [
+      {
+        _id: 'a',
+        company: 'Contoso',
+        location: 'Remote',
+        roles: [
+          { _id: 'r2', role: 'Lead', start: '2022', end: '' },
+          { _id: 'r1', role: 'Dev', start: '2020', end: '2022' },
+        ],
+      },
+    ],
     publicExperience: [
-      { company: true, role: true, start: true, end: false, location: false, links: false, skills: false, highlights: false },
+      {
+        company: true,
+        links: false,
+        location: false,
+        roles: [
+          { role: false, start: true, end: false, skills: false, highlights: false },
+          { role: true, start: true, end: false, skills: false, highlights: false },
+        ],
+      },
     ],
     education: [],
     publicEducation: [],
@@ -32,15 +50,43 @@ describe('buildPublicPayload', () => {
     expect(out.basics).toEqual({ name: 'Ada', headline: 'Engineer' })
     expect(out.skills).toEqual(['TypeScript'])
     expect(out.languages).toBeUndefined()
-    expect(out.experience).toEqual([{ company: 'Contoso', role: 'Dev', start: '2020' }])
+    // The lead role's title is private, so only the developer role is shown.
+    expect(out.experience).toEqual([{ company: 'Contoso', roles: [{ role: 'Dev', start: '2020', highlights: [] }] }])
     expect(out.sectionOrder).toEqual(['experience', 'skillsLanguages'])
   })
 
-  it('drops an experience row whose core fields are not all public', () => {
+  it('drops a company whose name is private, with all its roles', () => {
     const out = buildPublicPayload(
       input({
         publicExperience: [
-          { company: true, role: false, start: true, end: true, location: true, links: false, skills: false, highlights: false },
+          {
+            company: false,
+            links: false,
+            location: true,
+            roles: [
+              { role: true, start: true, end: true, skills: false, highlights: false },
+              { role: true, start: true, end: true, skills: false, highlights: false },
+            ],
+          },
+        ],
+      }),
+    )
+    expect(out.experience).toBeUndefined()
+  })
+
+  it('drops a company with no role whose title and start are both public', () => {
+    const out = buildPublicPayload(
+      input({
+        publicExperience: [
+          {
+            company: true,
+            links: false,
+            location: true,
+            roles: [
+              { role: true, start: false, end: true, skills: false, highlights: false },
+              { role: false, start: true, end: true, skills: false, highlights: false },
+            ],
+          },
         ],
       }),
     )

@@ -8,14 +8,14 @@ import type { MessageKey } from '../src/i18n/messages'
 import { huMessages } from '../src/i18n/messages/hu'
 import { CvPdfDocument } from '../src/components/cv/pdf/document/CvPdfDocument'
 import {
-  A4_HEIGHT_PT,
-  A4_WIDTH_PT,
   extractableCodepoints,
   inflateAllStreams,
-  linkAnnotations,
   pageTexts,
   registerTestFonts,
 } from './pdfTestUtils'
+import { s } from '../src/lib/pdf/styles'
+import { modernStylesFor } from '../src/lib/pdf/modernStyles'
+import { PDF_MODERN_LAYOUTS } from '../src/lib/pdfThemes'
 
 registerTestFonts()
 
@@ -54,10 +54,10 @@ describe('CvPdfDocument', () => {
     expect(latin).not.toMatch(/\/Subtype\s*\/Image/)
   })
 
-  it('prints no CV links: the only link is the generated-by footer', async () => {
+  it('prints no links at all', async () => {
     const pdf = await render('en')
     const uris = [...pdf.toString('latin1').matchAll(/\/URI\s*\(([^)]*)\)/g)].map((m) => m[1])
-    expect(uris).toEqual([getBrand().repoUrl])
+    expect(uris).toEqual([])
 
     const text = pageTexts(pdf).join('\n')
     for (const url of ['github.com/your-handle', 'linkedin.com', 'learn.microsoft.com', 'example.edu']) {
@@ -130,27 +130,30 @@ describe('CvPdfDocument', () => {
 describe('generated-at footer', () => {
   it('prints on exactly one page', async () => {
     const pages = pageTexts(await render('en'))
-    const withFooter = pages.filter((p) => p.includes(getBrand().repoUrl))
+    const withFooter = pages.filter((p) => p.includes('Generated on'))
     // `render` gates on `pageNumber === totalPages`; more than one means the gate broke.
     expect(withFooter).toHaveLength(1)
-    expect(withFooter[0]).toContain('Generated on')
+    expect(withFooter[0]).toContain('Generated on Oct 2, 2026')
+  })
+
+  it('names only the date, not the tool that made the PDF', async () => {
+    const text = pageTexts(await render('en')).join('\n')
+    expect(text).not.toContain(getBrand().repoUrl)
+    expect(text).not.toMatch(/Generated on [^\n]* by /)
   })
 
   /**
    * Regression: the footer was present in the file but drawn ~5.7 million points below the page,
    * so no reader ever showed it. react-pdf re-resolves styles on every relayout pass and multiplies
    * a unitless `lineHeight` by `fontSize` each time; only `render`-prop nodes are re-laid out, so
-   * the footer's leading compounded to ~7^10. Decoded text alone cannot catch this — the glyphs are
-   * emitted either way — so the annotation rectangle is what gets asserted.
+   * the footer's leading compounded to ~7^10. Decoded text cannot catch this (the glyphs are emitted
+   * either way) and the footer no longer has a link rectangle to measure, so the cause is asserted.
    */
-  it('lands inside the page box', async () => {
-    const annotations = linkAnnotations(await render('en'))
-    expect(annotations.length).toBeGreaterThan(0)
-
-    const strays = annotations.filter(({ rect: [left, bottom, right, top] }) => {
-      return left! < 0 || bottom! < 0 || right! > A4_WIDTH_PT || top! > A4_HEIGHT_PT
-    })
-    expect(strays).toEqual([])
+  it('has no lineHeight to compound', () => {
+    expect(s.footerGenerated).not.toHaveProperty('lineHeight')
+    for (const layout of PDF_MODERN_LAYOUTS) {
+      expect(modernStylesFor('indigo', layout).footerGenerated).not.toHaveProperty('lineHeight')
+    }
   })
 })
 
@@ -166,7 +169,8 @@ describe('pagination', () => {
     ['EXPERIENCE', 'Software Engineer'],
     ['EDUCATION', 'Example University'],
     ['CREDENTIALS', 'Microsoft Learn profile'],
-    ['PROJECTS', 'Private CV SPA'],
+    // Open source repositories come first in Projects, so the first entry is a repo.
+    ['PROJECTS', 'example-data-kit'],
     ['HONORS & AWARDS', 'Employee of the Year'],
   ]
 

@@ -75,6 +75,15 @@ async function handle(url: URL, method: string, init: RequestInit | undefined): 
     }
   }
 
+  // The CV as visitors get it, for the admin PDF page.
+  if (path === '/api/manage/cv' && method === 'GET') {
+    const locale = (url.searchParams.get('locale') ?? 'en').trim().toLowerCase() || 'en'
+    const saved = readProfile('private', locale)
+    if (!saved.trim()) return json(404, { error: 'No CV for this locale yet.' })
+    // Repo choices are not resolved here; the mock CV's resolved repos stand in for GitHub data.
+    return json(200, { ...JSON.parse(saved), openSourceRepos: getMockCv(locale as Locale).openSourceRepos })
+  }
+
   if (path === '/api/manage/locale-visibility') {
     if (method === 'GET') return json(200, { disabledLocales: [...disabledLocales] })
     if (method === 'PUT') {

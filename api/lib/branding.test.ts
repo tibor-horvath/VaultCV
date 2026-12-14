@@ -83,4 +83,23 @@ describe('parseBranding', () => {
   it('rejects unknown brandmark types', () => {
     expect(parseBranding({ brandmark: { type: 'video' } }).ok).toBe(false)
   })
+
+  it('keeps a known PDF theme', () => {
+    expect(parseBranding({ pdfTheme: 'teal' })).toEqual({ ok: true, value: { pdfTheme: 'teal' } })
+  })
+
+  it('stores the default PDF theme as no theme', () => {
+    expect(parseBranding({ pdfTheme: 'indigo' })).toEqual({ ok: true, value: {} })
+  })
+
+  it('drops an unknown PDF theme without losing the rest', () => {
+    expect(parseBranding({ favicon: PNG, pdfTheme: 'neon' })).toEqual({ ok: true, value: { favicon: PNG } })
+    expect(parseBranding({ pdfTheme: 42 })).toEqual({ ok: true, value: {} })
+  })
+
+  it('keeps a known Modern PDF layout, stores the default as none and drops unknown ones', () => {
+    expect(parseBranding({ pdfLayout: 'timeline', pdfTheme: 'forest' })).toEqual({ ok: true, value: { pdfTheme: 'forest', pdfLayout: 'timeline' } })
+    expect(parseBranding({ pdfLayout: 'sidebar' })).toEqual({ ok: true, value: {} })
+    expect(parseBranding({ favicon: PNG, pdfLayout: 'grid' })).toEqual({ ok: true, value: { favicon: PNG } })
+  })
 })

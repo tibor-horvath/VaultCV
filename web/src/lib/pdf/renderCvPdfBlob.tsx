@@ -5,6 +5,7 @@ import { buildPhotoSrc } from '../cvPresentation'
 import type { PdfVariant } from '../pdfVariant'
 import { resolvePdfProfilePhoto } from './pdfImage'
 import { registerPdfFonts } from './fonts'
+import { withMonogramGlyphs } from './monogram'
 
 export type RenderCvPdfOptions = Omit<CvPdfDocumentProps, 'photo'> & { variant: PdfVariant }
 
@@ -20,7 +21,7 @@ export function pdfDocumentFor(variant: PdfVariant) {
 export async function renderCvPdfBlob({ variant, ...opts }: RenderCvPdfOptions): Promise<Blob> {
   registerPdfFonts()
   // Resolved up front so the render itself is synchronous and cannot abort on a failed image fetch.
-  const photo = await resolvePdfProfilePhoto(buildPhotoSrc(opts.cv.basics))
+  const photo = await withMonogramGlyphs(await resolvePdfProfilePhoto(buildPhotoSrc(opts.cv.basics)), opts.cv.basics.name, variant)
   const PdfDocument = pdfDocumentFor(variant)
   return pdf(<PdfDocument {...opts} photo={photo} />).toBlob()
 }

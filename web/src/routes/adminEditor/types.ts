@@ -20,26 +20,39 @@ export type LinkRow = LabeledUrl & { isPublic: boolean; _id: string }
 
 export type CredentialRow = { issuer: string; label: string; url: string; isPublic: boolean; dateEarned?: string; dateExpires?: string; _id: string }
 
+/** One role at a company, as the editor holds it. */
+export type RoleRow = {
+  _id: string
+  role: string
+  start: string
+  end: string
+  skills?: string[]
+  highlights?: string[]
+}
+
+/** A company with its roles (newest first), as the editor holds it. */
 export type ExperienceRow = {
   _id: string
   company: string
   links?: LabeledUrl[]
-  role: string
-  start: string
-  end: string
   location?: string
-  skills?: string[]
-  highlights?: string[]
+  roles: RoleRow[]
 }
-export type PublicExperienceFlags = {
-  company: boolean
-  links: boolean
+
+export type PublicRoleFlags = {
   role: boolean
   start: boolean
   end: boolean
-  location: boolean
   skills: boolean
   highlights: boolean
+}
+
+/** Which parts of a company are public; `roles` runs parallel to the row's roles. */
+export type PublicExperienceFlags = {
+  company: boolean
+  links: boolean
+  location: boolean
+  roles: PublicRoleFlags[]
 }
 
 export type EducationRow = {

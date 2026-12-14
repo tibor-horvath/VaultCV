@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, KeyRound, Link2, Palette, Shield, SquarePen } from 'lucide-react'
+import { ArrowRight, ExternalLink, FileText, KeyRound, Link2, Palette, Shield, SquarePen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -10,7 +10,7 @@ import { Card } from '../components/ui/Card'
 import { useLoadingIndicator } from '../lib/loadingIndicator'
 import { fetchAuthMe, extractEmailFromPrincipal, type ClientPrincipal } from '../lib/adminAuth'
 import { useI18n } from '../lib/i18n'
-import { AdminPageHeader } from './AdminPageHeader'
+import { AdminTopBar } from './adminShared/AdminTopBar'
 
 /** One of the things an admin can do. Whole card is the link, so the hit target is generous. */
 function AdminTile({
@@ -142,26 +142,8 @@ export function AdminDashboardRoute() {
   }
 
   return (
-    <div className="w-full space-y-6 py-2">
-      <AdminPageHeader
-        title={t('adminPortal')}
-        icon={<Shield className="h-5 w-5 text-ink-subtle" aria-hidden="true" />}
-        signedInEmail={extractEmailFromPrincipal(me)}
-        actions={
-          <>
-            <LanguageSelector />
-            <ThemeToggle />
-            <Button
-              size="sm"
-              onClick={() => {
-                window.location.href = '/.auth/logout'
-              }}
-            >
-              {t('adminSignOut')}
-            </Button>
-          </>
-        }
-      />
+    <div className="w-full space-y-6 pb-2">
+      <AdminTopBar page="dashboard" signedInEmail={extractEmailFromPrincipal(me)} />
 
       <p className="text-sm text-ink-muted">{t('adminChooseManage')}</p>
 
@@ -185,6 +167,13 @@ export function AdminDashboardRoute() {
           icon={<Palette className="h-4 w-4" />}
           title={t('adminBranding')}
           description={t('adminBrandingTileDescription')}
+          openLabel={t('adminOpen')}
+        />
+        <AdminTile
+          to="/admin/pdf"
+          icon={<FileText className="h-4 w-4" />}
+          title={t('adminPdf')}
+          description={t('adminPdfTileDescription')}
           openLabel={t('adminOpen')}
         />
       </div>
