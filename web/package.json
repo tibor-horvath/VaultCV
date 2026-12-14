@@ -7,6 +7,8 @@
     "dev": "vite",
     "prebuild": "node ../scripts/sync-swa-config.mjs",
     "build": "tsc -b && vite build",
+    "postbuild": "node ../scripts/generate-third-party-notices.mjs . dist/third-party-notices.txt \"Inter font (web/src/assets/fonts)=src/assets/fonts/OFL.txt\" && node ../scripts/check-no-mock-in-bundle.mjs",
+    "build:demo": "tsc -b && vite build --mode demo --outDir dist-demo && node ../scripts/finish-demo-build.mjs && node ../scripts/generate-third-party-notices.mjs . dist-demo/third-party-notices.txt \"Inter font (web/src/assets/fonts)=src/assets/fonts/OFL.txt\"",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

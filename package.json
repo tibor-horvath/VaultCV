@@ -10,6 +10,7 @@
     "dev": "npm run dev --prefix web",
     "dev:api": "npm run start --prefix api",
     "build": "npm run build --prefix web && npm run build --prefix api",
+    "build:demo": "npm run build:demo --prefix web",
     "lint": "npm run lint --prefix web",
     "sync:swa-config": "node scripts/sync-swa-config.mjs",
     "test": "npm run test --prefix web && npm run test --prefix api"

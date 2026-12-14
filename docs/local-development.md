@@ -47,7 +47,8 @@ The site is at http://localhost:5173 with a fully populated mock CV — no Azure
 Mock mode is what `npm run setup` turns on by default. It serves a built-in sample CV instead of calling the API, so you can work on the UI without any backend. See [mock data](mock-data.md).
 
 - `VITE_USE_MOCK_CV=1` in `web/.env.local` enables it
-- It only applies to the dev server — a production build never uses mock data
+- It only applies to the dev server — a production build never uses mock data, and `npm run build` fails if mock code reaches the bundle
+- To publish the sample CV as a public demo, see [demo](demo.md) (`npm run build:demo`)
 - Set it to `0` (or remove it) when you want the real API
 
 `web/.env.example` lists every supported variable with comments; copy it to `web/.env.local` instead of the minimal template if you also want branding and public-text values pre-filled.

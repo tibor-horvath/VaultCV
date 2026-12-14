@@ -2,6 +2,7 @@ import type { Locale } from './i18n.tsx'
 import type { CvAward, CvData, CvLink } from '../types/cv'
 import { normalizeExperience } from './experience'
 import { getMockPublicProfile } from './mockCv'
+import { getMockDisabledLocales, readMockProfile } from './mockStore'
 
 function isHttpUrl(value: string) {
   try {
@@ -92,9 +93,22 @@ export function normalizeCvDataFromPublicPayload(input: unknown): Partial<CvData
   return normalizeCvDataFromCvData(input)
 }
 
+/** The demo's `/api/public-profile`: what the demo admin last published, as the real API serves it. */
+function demoPublicProfile(locale: Locale): Partial<CvData> {
+  if (getMockDisabledLocales().includes(locale)) return {}
+  const saved = readMockProfile('public', locale)
+  if (!saved.trim()) return {}
+  try {
+    return normalizeCvDataFromPublicPayload(JSON.parse(saved) as unknown)
+  } catch {
+    return getMockPublicProfile(locale)
+  }
+}
+
 export async function fetchPublicCvProfile(locale: Locale): Promise<Partial<CvData>> {
   // Mock mode has no API behind `/api`, so the landing page would otherwise stay empty.
-  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_CV === '1') return getMockPublicProfile(locale)
+  if (__DEMO_MODE__) return demoPublicProfile(locale)
+  if (__MOCK_MODE__) return getMockPublicProfile(locale)
   try {
     const apiRes = await fetch('/api/public-profile', {
       method: 'GET',

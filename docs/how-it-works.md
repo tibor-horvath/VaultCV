@@ -12,11 +12,15 @@
 
 Admin features are split into focused routes:
 
-- `/admin` - dashboard with two entry points:
+- `/admin` - dashboard with four entry points:
   - Edit CV
   - Share CV
+  - Branding
+  - PDF
 - `/admin/editor` - profile editor and public/private visibility controls
 - `/admin/share` - share-link operations (create, filter, copy, revoke)
+- `/admin/branding` - browser tab icon and footer brandmark
+- `/admin/pdf` - Modern PDF layout and color theme, and downloads of the visitor PDFs
 
 This split keeps information architecture simpler while keeping all admin APIs under `/api/manage/*`.
 

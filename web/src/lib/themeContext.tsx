@@ -15,7 +15,7 @@ const ThemeContext = createContext<ThemeApi | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemePreference>(() => {
-    const isMock = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_CV === '1'
+    const isMock = __MOCK_MODE__
     return resolveInitialThemeForMode(isMock)
   })
 

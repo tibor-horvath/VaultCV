@@ -30,11 +30,13 @@ Suggested order if you are setting up from scratch: [How it works](docs/how-it-w
 | Shareable links, QR, API auth flow | [docs/qr-code-url-format.md](docs/qr-code-url-format.md) |
 | Share link management & rotation | [docs/share-links.md](docs/share-links.md) |
 | Mock CV for local UI testing | [docs/mock-data.md](docs/mock-data.md) |
+| Public demo (static build on its own Static Web App) | [docs/demo.md](docs/demo.md) |
 | Syncing with the upstream template | [docs/template-sync.md](docs/template-sync.md) |
-| PDF export (basics card; html2canvas + jsPDF) | [docs/pdf-export.md](docs/pdf-export.md) |
+| PDF export (react-pdf; Modern layouts and themes, Print-friendly) | [docs/pdf-export.md](docs/pdf-export.md) |
 | Brand assets (logo, social preview) | [docs/brand/](docs/brand/README.md) |
 | Contributing guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | License | [LICENSE](LICENSE) |
+| Third-party licenses (generated into every build) | [docs/third-party-licenses.md](docs/third-party-licenses.md) |
 
 ## Developer quickstart
 
@@ -60,7 +62,7 @@ Runs the `web/` and `api/` suites; `npm run lint` lints the frontend. See [docs/
 
 ## Customize branding (optional)
 
-The site footer (and the generated PDF footer) can be customized via public Vite environment variables:
+The site footer can be customized via public Vite environment variables:
 
 - `VITE_BRAND_NAME`
 - `VITE_BRAND_REPO_URL`

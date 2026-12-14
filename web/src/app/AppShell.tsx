@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { useIsPageLoading } from '../lib/pageLoading'
 import { useI18n } from '../lib/i18n'
 import { SiteFooter } from '../components/SiteFooter'
+import { DemoBanner } from '../components/DemoBanner'
 import { useCustomFavicon } from '../lib/favicon'
 import { useSiteBranding } from '../lib/siteBrandingContext'
 import { useThemeOrDefault } from '../lib/themeContext'
@@ -53,6 +54,8 @@ export function AppShell() {
       >
         {t('skipToContent')}
       </a>
+
+      {__DEMO_MODE__ && !isPdfExport ? <DemoBanner /> : null}
 
       <main
         id={MAIN_ID}

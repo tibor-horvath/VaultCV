@@ -1,5 +1,6 @@
 import type { LocalizedCvData } from '../types/localization'
 import { getMockCv } from './mockCv'
+import { readMockProfile, redeemMockLink } from './mockStore'
 import type { ApiClient, ApiResult } from './apiTypes'
 
 type MockSession = { expiresAtMs: number }
@@ -14,6 +15,19 @@ const mockLatencyMs = Number((import.meta.env.VITE_MOCK_LATENCY_MS as string | u
 function simulateLatency(): Promise<void> {
   if (!Number.isFinite(mockLatencyMs) || mockLatencyMs <= 0) return Promise.resolve()
   return new Promise((resolve) => setTimeout(resolve, mockLatencyMs))
+}
+
+/** The demo's `/api/cv`: the private CV as the demo admin last saved it. */
+function demoCv(locale: string): LocalizedCvData {
+  const mock = getMockCv(locale)
+  try {
+    const saved = readMockProfile('private', locale)
+    // Repo choices are not resolved here; the mock CV's repos stand in for GitHub data.
+    if (saved.trim()) return { ...(JSON.parse(saved) as LocalizedCvData), openSourceRepos: mock.openSourceRepos }
+  } catch {
+    // An unparsable save falls back to the sample CV.
+  }
+  return mock
 }
 
 export class MockApiClient implements ApiClient {
@@ -38,6 +52,8 @@ export class MockApiClient implements ApiClient {
 
   async exchangeAccessCode(code: string): Promise<ApiResult<{ expiresAt?: string }>> {
     await simulateLatency()
+    // The demo checks codes like the real API: only an active share link from Admin › Share opens the CV.
+    if (__DEMO_MODE__ && !redeemMockLink(code)) return { ok: false, status: 401, code: 'unauthorized' }
     // A code containing "invalid" is refused, so the landing page's "code not valid" state can be seen.
     if (code.trim().toLowerCase().includes('invalid')) return { ok: false, status: 401, code: 'unauthorized' }
     const session = this.createSession(code || 'mock')
@@ -48,7 +64,7 @@ export class MockApiClient implements ApiClient {
     await simulateLatency()
     const exp = this.getExpiresAtIso()
     if (!exp) return { ok: false, status: 401, code: 'unauthorized' }
-    return { ok: true, data: getMockCv(locale), sessionExpiresAt: exp }
+    return { ok: true, data: __DEMO_MODE__ ? demoCv(locale) : getMockCv(locale), sessionExpiresAt: exp }
   }
 }
 

@@ -1,12 +1,14 @@
 # Admin pages
 
-VaultCV includes admin-only routes for dashboard, profile editing, and share-link management.
+VaultCV includes admin-only routes for dashboard, profile editing, share-link management, site branding and PDF settings. Every admin page has the same top bar: a breadcrumb, the page's own actions (for example Save and Discard, with an unsaved-changes note) and an account menu with the other admin pages, the language and light/dark theme, and sign out.
 
 ## Access
 
 - Admin dashboard: `/admin`
 - Admin editor: `/admin/editor`
 - Admin share tools: `/admin/share`
+- Branding: `/admin/branding`
+- PDF settings and downloads: `/admin/pdf`
 - Sign in (Entra ID): `/.auth/login/aad`
 - Verify identity: `/.auth/me`
 - Sign out: `/.auth/logout`
@@ -45,7 +47,7 @@ If `CV_PROFILE_SLUG` is missing, the admin profile endpoints return an error.
 
 ## Localization in admin
 
-- Admin surfaces (`/admin`, `/admin/editor`, `/admin/share`) use shared i18n catalogs (`en`, `de`, `hu`) for UI labels, actions, confirmations, and status/error messages.
+- Admin surfaces (`/admin`, `/admin/editor`, `/admin/share`, `/admin/branding`, `/admin/pdf`) use shared i18n catalogs (`en`, `de`, `hu`) for UI labels, actions, confirmations, and status/error messages.
 - On `/admin/editor`, the selected editor locale is also the current admin UI language. Switching locale changes both the localized CV payload being edited (`private/public` per locale) and the editor UI copy.
 - When the editor opens, it starts in the current UI language if that locale is supported by the app catalogs.
 - The editor includes an explicit **Add language** action.
@@ -93,9 +95,18 @@ The branding page (`/admin/branding`) sets two things shown on every page, with 
 - **Browser tab icon** — the CV owner's initials (default) or an uploaded PNG, SVG, ICO or JPG (up to 64 KB).
 - **Footer brandmark** — shown above the footer links. Either an image (PNG, JPG or SVG, up to 256 KB, with an optional dark-theme variant, alt text and link) or an HTML snippet such as a one-paste inline-SVG badge (up to 32 KB, with an optional dark-theme snippet).
 
-Branding is stored as `<slug>-branding.json` in the profile container (images as base64 data URLs) and served publicly by `GET /api/branding` (cached for 60 seconds). Admins edit it through `GET`/`PUT /api/manage/branding`, which validates file types against their bytes, sizes and link schemes.
+Branding is stored as `<slug>-branding.json` in the profile container (images as base64 data URLs, plus the PDF style set on the [PDF page](#pdf)) and served publicly by `GET /api/branding` (cached for 60 seconds). Admins edit it through `GET`/`PUT /api/manage/branding`, which validates file types against their bytes, sizes and link schemes.
 
 HTML snippets are sanitized in the browser with DOMPurify right before display: scripts, event handlers, `<style>`, forms, frames, and `style`/`class` attributes are removed, links always open in a new tab with `rel="noopener noreferrer"`, and SVG `<animate>`/`<set>` may not target `href` or event attributes. The site's CSP still applies, so images from other hosts will not load — inline the SVG instead.
+
+## PDF
+
+The PDF page (`/admin/pdf`) sets the style of the **Modern** PDF that visitors download and lets you download exactly what they get.
+
+- **Modern PDF style** — one control for the **layout** (Sidebar, Banner or Timeline) and the **color theme** (Indigo, Teal, Graphite, Burgundy or Forest), with a short description of each and a live page miniature. Visitors still choose only Modern or Print-friendly; the Print-friendly PDF always stays black ink. See [pdf-export.md](pdf-export.md#modern-layout) for what each layout looks like.
+- **Download** — the Modern and Print-friendly PDFs of the CV in a language you pick. The Modern one uses the layout and theme selected above, even before you save, so you can compare them without changing what visitors get.
+
+The style is saved with the site branding (`pdfLayout`, `pdfTheme` in `<slug>-branding.json`, left out when they are the defaults) through `PUT /api/manage/branding`; saving here keeps the favicon and brandmark as they are. Downloads read the private CV through the admin-only `GET /api/manage/cv?locale=<locale>`, which answers `404` when that language has no CV yet.
 
 ## Public visibility model
 

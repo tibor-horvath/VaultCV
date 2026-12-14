@@ -8,7 +8,7 @@ import { installMockAdminFetch } from './lib/mockAdminFetch'
 import { SiteBrandingProvider } from './lib/siteBrandingContext'
 import { ThemeProvider } from './lib/themeContext'
 
-if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_CV === '1') installMockAdminFetch()
+if (__MOCK_MODE__) installMockAdminFetch()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

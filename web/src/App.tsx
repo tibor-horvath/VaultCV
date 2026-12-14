@@ -45,7 +45,10 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundRedirect /> },
     ],
   },
-])
+], {
+  // `/` everywhere but a demo hosted under a sub-path (vite.config.ts, VITE_DEMO_BASE).
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})
 
 function App() {
   return <RouterProvider router={router} />
