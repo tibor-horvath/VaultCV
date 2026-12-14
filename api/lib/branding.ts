@@ -18,11 +18,18 @@ export const PDF_THEMES = ['indigo', 'teal', 'graphite', 'burgundy', 'forest'] a
 export type PdfThemeId = (typeof PDF_THEMES)[number]
 const DEFAULT_PDF_THEME: PdfThemeId = 'indigo'
 
+/** Mirrors `PDF_MODERN_LAYOUTS` in `web/src/lib/pdfThemes.ts`. */
+export const PDF_MODERN_LAYOUTS = ['sidebar', 'banner', 'timeline'] as const
+export type PdfModernLayout = (typeof PDF_MODERN_LAYOUTS)[number]
+const DEFAULT_PDF_LAYOUT: PdfModernLayout = 'sidebar'
+
 export type Branding = {
   favicon?: string
   brandmark?: Brandmark
   /** Absent means the default theme. */
   pdfTheme?: PdfThemeId
+  /** Absent means the default (sidebar) layout of the Modern PDF. */
+  pdfLayout?: PdfModernLayout
 }
 
 export const MAX_FAVICON_BYTES = 64 * 1024
@@ -169,6 +176,9 @@ export function parseBranding(value: unknown): Parsed<Branding> {
   // later retired must fall back to the default rather than invalidate the favicon and brandmark.
   if (typeof raw.pdfTheme === 'string' && raw.pdfTheme !== DEFAULT_PDF_THEME && (PDF_THEMES as readonly string[]).includes(raw.pdfTheme)) {
     branding.pdfTheme = raw.pdfTheme as PdfThemeId
+  }
+  if (typeof raw.pdfLayout === 'string' && raw.pdfLayout !== DEFAULT_PDF_LAYOUT && (PDF_MODERN_LAYOUTS as readonly string[]).includes(raw.pdfLayout)) {
+    branding.pdfLayout = raw.pdfLayout as PdfModernLayout
   }
 
   return { ok: true, value: branding }

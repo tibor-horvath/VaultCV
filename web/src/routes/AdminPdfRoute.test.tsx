@@ -96,9 +96,29 @@ describe('AdminPdfRoute', () => {
 
     act(() => root!.unmount())
     container!.remove()
-    stored = { pdfTheme: 'graphite' }
+    stored = { pdfTheme: 'graphite', pdfLayout: 'banner' }
     await renderRoute()
     expect(radio('graphite')?.checked).toBe(true)
+    expect(radio('banner')?.checked).toBe(true)
+  })
+
+  it('loads the sidebar layout by default and saves a new layout with the theme', async () => {
+    stored = { favicon: SVG, pdfTheme: 'teal' }
+    await renderRoute()
+    expect(radio('sidebar')?.checked).toBe(true)
+    act(() => radio('timeline')!.click())
+    await act(async () => {
+      buttonByText(enMessages.adminPdfSave)!.click()
+    })
+    await flush()
+    expect(stored).toEqual({ favicon: SVG, pdfTheme: 'teal', pdfLayout: 'timeline' })
+
+    act(() => radio('sidebar')!.click())
+    await act(async () => {
+      buttonByText(enMessages.adminPdfSave)!.click()
+    })
+    await flush()
+    expect(stored).toEqual({ favicon: SVG, pdfTheme: 'teal' })
   })
 
   it('saves the theme without touching the rest of the branding, and leaves the default out', async () => {
@@ -134,6 +154,7 @@ describe('AdminPdfRoute', () => {
   it('downloads the visitor PDF with the selected, unsaved theme', async () => {
     await renderRoute()
     act(() => radio('burgundy')!.click())
+    act(() => radio('timeline')!.click())
     const modern = Array.from(container!.querySelectorAll('button')).find((b) => b.textContent?.includes(enMessages.pdfVariantModern))!
     await act(async () => {
       modern.click()
@@ -142,7 +163,7 @@ describe('AdminPdfRoute', () => {
 
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/manage/cv?locale=en')).toBe(true)
     expect(downloadCvPdf).toHaveBeenCalledWith(
-      expect.objectContaining({ cv: CV, locale: 'en', variant: 'modern', theme: 'burgundy', fileBaseName: 'Jane-Doe' }),
+      expect.objectContaining({ cv: CV, locale: 'en', variant: 'modern', theme: 'burgundy', layout: 'timeline', fileBaseName: 'Jane-Doe' }),
     )
     expect(stored).toEqual({})
   })

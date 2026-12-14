@@ -19,6 +19,21 @@ export function isPdfThemeId(value: unknown): value is PdfThemeId {
   return typeof value === 'string' && (PDF_THEMES as readonly string[]).includes(value)
 }
 
+/**
+ * How the Modern PDF is arranged. `sidebar` is the original two-column page; `banner` and
+ * `timeline` are single-column pages that read in one straight line, for applicant tracking
+ * systems and narrow screens. Every theme works with every layout.
+ */
+export type PdfModernLayout = 'sidebar' | 'banner' | 'timeline'
+
+export const PDF_MODERN_LAYOUTS: readonly PdfModernLayout[] = ['sidebar', 'banner', 'timeline']
+
+export const DEFAULT_PDF_LAYOUT: PdfModernLayout = 'sidebar'
+
+export function isPdfModernLayout(value: unknown): value is PdfModernLayout {
+  return typeof value === 'string' && (PDF_MODERN_LAYOUTS as readonly string[]).includes(value)
+}
+
 export type ModernPalette = {
   ink: string
   body: string

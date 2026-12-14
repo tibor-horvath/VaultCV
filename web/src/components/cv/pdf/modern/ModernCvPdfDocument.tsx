@@ -1,16 +1,18 @@
 import { Fragment } from 'react'
-import { Document, Link, Page, Text, View } from '@react-pdf/renderer'
+import { Document, Page, Text, View } from '@react-pdf/renderer'
 import type { CvData } from '../../../../types/cv'
 import { getBrand } from '../../../../lib/brand'
-import { buildPdfGeneratedAtFooterParts } from '../../../../lib/pdfFooter'
+import { buildPdfGeneratedOn } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
 import { modernStylesFor } from '../../../../lib/pdf/modernStyles'
 import type { CvPdfDocumentProps } from '../document/CvPdfDocument'
+import type { CvCredential } from '../../../../types/cv'
 import type { PdfT } from '../document/primitives'
 import { ModernSidebar, ModernSidebarRunningHead } from './ModernSidebar'
-import { ModernStylesContext } from './modernStylesContext'
+import { ModernCredentialList, ModernDetails, ModernTopHeader, ModernTopSummary } from './modernSingleColumn'
+import { ModernLayoutContext, ModernStylesContext } from './modernStylesContext'
 import {
   ModernAwards,
   ModernEducation,
@@ -45,14 +47,24 @@ function renderMainSection(key: SectionKey, cv: CvData, t: PdfT, locale: string)
 }
 
 /**
- * The screen-first CV: a full-height Vault Ink sidebar beside a white main column, color, and live
+ * Sections of a single-column page, in the profile's order. Skills and languages sit under the
+ * header instead (`ModernDetails`), so their key renders nothing here.
+ */
+function renderSingleColumnSection(key: SectionKey, cv: CvData, t: PdfT, locale: string, credentials: CvCredential[]) {
+  if (key === 'credentials') return credentials.length ? <ModernCredentialList credentials={credentials} t={t} /> : null
+  return renderMainSection(key, cv, t, locale)
+}
+
+/**
+ * The screen-first CV. The `sidebar` layout puts a full-height Vault Ink sidebar beside a white main column, color, and live
  * links. Same content rules as the print layout (expired credentials hidden, selectable text).
  */
-export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme }: CvPdfDocumentProps) {
-  const m = modernStylesFor(theme)
+export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme, layout = 'sidebar' }: CvPdfDocumentProps) {
+  const m = modernStylesFor(theme, layout)
+  const single = layout !== 'sidebar'
   const brand = getBrand()
   const now = generatedAt ?? new Date()
-  const footer = buildPdfGeneratedAtFooterParts(now, brand)
+  const generatedOn = buildPdfGeneratedOn(now, locale, t('pdfGeneratedOn'))
   const orderedSections = normalizePrintSectionOrder(cv.sectionOrder)
   const credentials = printableCredentials(cv.credentials, now)
 
@@ -64,22 +76,39 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme }
       producer={brand.displayName}
       language={locale}
     >
+      <ModernLayoutContext.Provider value={layout}>
       <ModernStylesContext.Provider value={m}>
         <Page size="A4" style={m.page}>
-          <View fixed style={m.sidebarBackdrop} />
-          <ModernSidebarRunningHead cv={cv} />
+          {single ? (
+            <>
+              {layout === 'timeline' ? <View style={m.topStrip} /> : null}
+              <ModernTopHeader cv={cv} photo={photo} />
+              <View style={m.body}>
+                <ModernTopSummary summary={cv.basics.summary} />
+                <ModernDetails skills={cv.skills ?? []} languages={cv.languages ?? []} t={t} />
+                {orderedSections.map((key) => (
+                  <Fragment key={key}>{renderSingleColumnSection(key, cv, t, locale, credentials)}</Fragment>
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+              <View fixed style={m.sidebarBackdrop} />
+              <ModernSidebarRunningHead cv={cv} />
 
-          {/* The main column comes first in the document so its text, starting with the name, is what
-              a parser reads first; `row-reverse` still draws the sidebar on the left. */}
-          <View style={m.columns}>
-            <View style={m.main}>
-              <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
-              {orderedSections.map((key) => (
-                <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
-              ))}
-            </View>
-            <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
-          </View>
+              {/* The main column comes first in the document so its text, starting with the name, is what
+                  a parser reads first; `row-reverse` still draws the sidebar on the left. */}
+              <View style={m.columns}>
+                <View style={m.main}>
+                  <ModernHeader name={cv.basics.name} headline={cv.basics.headline} summary={cv.basics.summary} />
+                  {orderedSections.map((key) => (
+                    <Fragment key={key}>{renderMainSection(key, cv, t, locale)}</Fragment>
+                  ))}
+                </View>
+                <ModernSidebar cv={cv} photo={photo} credentials={credentials} t={t} />
+              </View>
+            </>
+          )}
 
           <View fixed style={m.footer}>
             <Text style={m.footerText}>{`${cv.basics.name} · CV`}</Text>
@@ -89,19 +118,12 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme }
             fixed
             style={m.footerGenerated}
             render={({ pageNumber, totalPages }) =>
-              pageNumber !== totalPages ? null : (
-                <>
-                  {footer.prefix}
-                  <Link src={footer.url} style={m.footerLink}>
-                    {footer.url}
-                  </Link>
-                  {footer.suffix}
-                </>
-              )
+              pageNumber !== totalPages ? null : generatedOn
             }
           />
         </Page>
       </ModernStylesContext.Provider>
+      </ModernLayoutContext.Provider>
     </Document>
   )
 }

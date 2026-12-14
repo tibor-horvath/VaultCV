@@ -59,6 +59,8 @@ export const modernLayout = {
   sidebarPadX: pt(28),
   mainPadLeft: pt(40),
   mainPadRight: pt(48),
+  /** Side margins of the single-column Modern layouts (banner, timeline). */
+  pagePadX: pt(48),
   top: pt(48),
   bottom: pt(76),
   footerBottom: pt(32),

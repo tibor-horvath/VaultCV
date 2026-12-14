@@ -1,6 +1,6 @@
 import type { MessageKey } from '../i18n/messages'
 import type { CvData } from '../types/cv'
-import type { PdfThemeId } from './pdfThemes'
+import type { PdfModernLayout, PdfThemeId } from './pdfThemes'
 import type { PdfVariant } from './pdfVariant'
 import { sanitizePdfFileBaseName } from './pdfFileName'
 import { withTimeout } from './withTimeout'
@@ -18,6 +18,8 @@ export type DownloadCvPdfOptions = {
   variant: PdfVariant
   /** Colors of the Modern layout, from site branding. */
   theme?: PdfThemeId
+  /** Arrangement of the Modern layout, from site branding. */
+  layout?: PdfModernLayout
   fileBaseName?: string
 }
 
@@ -30,7 +32,7 @@ export type DownloadCvPdfOptions = {
 export async function downloadCvPdf(opts: DownloadCvPdfOptions): Promise<void> {
   const { renderCvPdfBlob } = await import('./pdf/renderCvPdfBlob')
   const blob = await withTimeout(
-    renderCvPdfBlob({ cv: opts.cv, t: opts.t, locale: opts.locale, variant: opts.variant, theme: opts.theme }),
+    renderCvPdfBlob({ cv: opts.cv, t: opts.t, locale: opts.locale, variant: opts.variant, theme: opts.theme, layout: opts.layout }),
     PDF_RENDER_TIMEOUT_MS,
     'rendering the PDF',
   )

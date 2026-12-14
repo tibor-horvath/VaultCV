@@ -14,18 +14,18 @@ import { redirectToLogin } from '../lib/authRedirect'
 import { downloadCvPdf } from '../lib/downloadCvPdf'
 import { useI18n, type Locale } from '../lib/i18n'
 import { useLoadingIndicator } from '../lib/loadingIndicator'
-import { DEFAULT_PDF_THEME, type PdfThemeId } from '../lib/pdfThemes'
+import { DEFAULT_PDF_LAYOUT, DEFAULT_PDF_THEME } from '../lib/pdfThemes'
 import { PDF_VARIANTS, type PdfVariant } from '../lib/pdfVariant'
 import { parseSiteBranding, type SiteBranding } from '../lib/siteBranding'
 import { useSiteBranding } from '../lib/siteBrandingContext'
 import type { CvData } from '../types/cv'
 import { AdminSaveControls, AdminTopBar } from './adminShared/AdminTopBar'
-import { PdfThemePicker } from './adminPdf/PdfThemePicker'
+import { PdfStylePicker, type PdfStyle } from './adminPdf/PdfStylePicker'
 
 const RETURN_PATH = '/admin/pdf'
 
-const VARIANT_COPY: Record<PdfVariant, { title: MessageKey; hint: MessageKey; thumb: (theme: PdfThemeId) => ReactNode }> = {
-  modern: { title: 'pdfVariantModern', hint: 'pdfVariantModernHint', thumb: (theme) => <ModernPdfThumb theme={theme} /> },
+const VARIANT_COPY: Record<PdfVariant, { title: MessageKey; hint: MessageKey; thumb: (style: PdfStyle) => ReactNode }> = {
+  modern: { title: 'pdfVariantModern', hint: 'pdfVariantModernHint', thumb: (style) => <ModernPdfThumb theme={style.theme} layout={style.layout} /> },
   print: { title: 'pdfVariantPrint', hint: 'pdfVariantPrintHint', thumb: () => <PrintPdfThumb /> },
 }
 
@@ -35,9 +35,13 @@ function translatorFor(locale: Locale) {
   return (key: MessageKey) => dictionary[key] ?? enMessages[key]
 }
 
+function styleOf(branding: SiteBranding | null): PdfStyle {
+  return { layout: branding?.pdfLayout ?? DEFAULT_PDF_LAYOUT, theme: branding?.pdfTheme ?? DEFAULT_PDF_THEME }
+}
+
 /**
- * Admin › PDF: the Modern PDF's color theme, and downloads of exactly the PDFs a share-link
- * visitor gets. The theme is stored with the site branding (`/api/manage/branding`); saving here
+ * Admin › PDF: the Modern PDF's layout and color theme, and downloads of exactly the PDFs a share-link
+ * visitor gets. The style is stored with the site branding (`/api/manage/branding`); saving here
  * writes the whole document back, so the favicon and brandmark are kept as they are.
  */
 export function AdminPdfRoute() {
@@ -47,7 +51,7 @@ export function AdminPdfRoute() {
   const [meLoading, setMeLoading] = useState(true)
   const isAdmin = useMemo(() => (me?.userRoles ?? []).includes('admin'), [me])
   const [saved, setSaved] = useState<SiteBranding | null>(null)
-  const [theme, setTheme] = useState<PdfThemeId>(DEFAULT_PDF_THEME)
+  const [style, setStyle] = useState<PdfStyle>(styleOf(null))
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -86,7 +90,7 @@ export function AdminPdfRoute() {
         const branding = parseSiteBranding(await readJsonOrNull(res))
         if (cancelled) return
         setSaved(branding)
-        setTheme(branding.pdfTheme ?? DEFAULT_PDF_THEME)
+        setStyle(styleOf(branding))
       } catch {
         if (!cancelled) setLoadError(t('adminPdfLoadFailed'))
       }
@@ -100,11 +104,11 @@ export function AdminPdfRoute() {
     if (!meLoading && !me) redirectToLogin(RETURN_PATH)
   }, [me, meLoading])
 
-  const savedTheme = saved?.pdfTheme ?? DEFAULT_PDF_THEME
-  const isDirty = saved !== null && theme !== savedTheme
+  const savedStyle = styleOf(saved)
+  const isDirty = saved !== null && (style.layout !== savedStyle.layout || style.theme !== savedStyle.theme)
 
-  function pick(next: PdfThemeId) {
-    setTheme(next)
+  function pick(next: PdfStyle) {
+    setStyle(next)
     setSaveError(null)
   }
 
@@ -113,8 +117,9 @@ export function AdminPdfRoute() {
     setSaving(true)
     setSaveError(null)
     try {
-      const body: SiteBranding = { ...saved, pdfTheme: theme }
-      if (theme === DEFAULT_PDF_THEME) delete body.pdfTheme
+      const body: SiteBranding = { ...saved, pdfTheme: style.theme, pdfLayout: style.layout }
+      if (style.theme === DEFAULT_PDF_THEME) delete body.pdfTheme
+      if (style.layout === DEFAULT_PDF_LAYOUT) delete body.pdfLayout
       const res = await fetch('/api/manage/branding', {
         method: 'PUT',
         credentials: 'same-origin',
@@ -129,7 +134,7 @@ export function AdminPdfRoute() {
       if (!res.ok) throw new Error(result?.error || t('adminPdfSaveFailed'))
       const next = parseSiteBranding(result)
       setSaved(next)
-      setTheme(next.pdfTheme ?? DEFAULT_PDF_THEME)
+      setStyle(styleOf(next))
       setBranding(next)
     } catch (e: unknown) {
       setSaveError(e instanceof Error && e.message ? e.message : t('adminPdfSaveFailed'))
@@ -158,7 +163,7 @@ export function AdminPdfRoute() {
       if (!isValidCvPayload(data)) throw new Error()
       const cv = withNormalizedExperience(data) as CvData
       const name = cv.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
-      await downloadCvPdf({ cv, t: translatorFor(cvLocale), locale: cvLocale, variant, theme, fileBaseName: name })
+      await downloadCvPdf({ cv, t: translatorFor(cvLocale), locale: cvLocale, variant, theme: style.theme, layout: style.layout, fileBaseName: name })
     } catch {
       setDownloadError(t('adminPdfDownloadFailed'))
     } finally {
@@ -188,7 +193,7 @@ export function AdminPdfRoute() {
               saving={saving}
               saveLabel={t('adminPdfSave')}
               onSave={() => void save()}
-              onDiscard={() => pick(savedTheme)}
+              onDiscard={() => pick(savedStyle)}
             />
           )
         }
@@ -218,7 +223,7 @@ export function AdminPdfRoute() {
               </h2>
               <p className="mt-1 text-sm text-ink-subtle">{t('adminPdfThemeDescription')}</p>
             </div>
-            <PdfThemePicker value={theme} onChange={pick} name={ids.theme} labelledBy={`${ids.theme}-title`} />
+            <PdfStylePicker value={style} onChange={pick} name={ids.theme} />
           </Card>
 
           <Card as="section" aria-labelledby={`${ids.download}-title`} className="space-y-4">
@@ -257,7 +262,7 @@ export function AdminPdfRoute() {
                       'hover:border-line-strong hover:bg-surface-muted disabled:cursor-wait disabled:opacity-70',
                     )}
                   >
-                    {copy.thumb(theme)}
+                    {copy.thumb(style)}
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-[15px] font-semibold text-ink">{t(copy.title)}</span>
                       <span className="text-[13px] leading-snug text-ink-muted">{t(copy.hint)}</span>

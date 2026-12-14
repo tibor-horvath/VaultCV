@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import { ChevronDown, Download, FileDown, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18n'
 import type { MessageKey } from '../../i18n/messages'
-import type { PdfThemeId } from '../../lib/pdfThemes'
+import type { PdfModernLayout, PdfThemeId } from '../../lib/pdfThemes'
 import { PDF_VARIANTS, type PdfVariant } from '../../lib/pdfVariant'
 import { Button } from '../ui/Button'
 import { cn } from '../ui/cn'
@@ -23,6 +23,7 @@ export function PdfDownloadMenu({
   busy,
   selected,
   theme,
+  layout,
   onSelect,
   onDownload,
 }: {
@@ -30,6 +31,8 @@ export function PdfDownloadMenu({
   selected: PdfVariant
   /** The Modern layout's color theme, so its preview matches the download. */
   theme?: PdfThemeId
+  /** The Modern layout's arrangement, so its preview matches the download. */
+  layout?: PdfModernLayout
   onSelect: (variant: PdfVariant) => void
   onDownload: (variant: PdfVariant) => void
 }) {
@@ -175,7 +178,7 @@ export function PdfDownloadMenu({
                       )}
                     >
                       <span className="sm:mb-[-1px] sm:origin-bottom sm:scale-[1.6]">
-                        {variant === 'modern' ? <ModernPdfThumb theme={theme} /> : <PrintPdfThumb />}
+                        {variant === 'modern' ? <ModernPdfThumb theme={theme} layout={layout} /> : <PrintPdfThumb />}
                       </span>
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1 sm:px-3.5 sm:pb-3.5 sm:pt-3">

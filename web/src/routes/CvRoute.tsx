@@ -204,7 +204,7 @@ export function CvRoute() {
     setPdfError(false)
     try {
       const name = state.cv.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
-      await downloadCvPdf({ cv: state.cv, t, locale, variant, theme: branding.pdfTheme, fileBaseName: name })
+      await downloadCvPdf({ cv: state.cv, t, locale, variant, theme: branding.pdfTheme, layout: branding.pdfLayout, fileBaseName: name })
     } catch {
       // Previously this rejected unhandled and the button just reset, leaving no feedback.
       setPdfError(true)
@@ -298,6 +298,7 @@ export function CvRoute() {
                 busy={pdfBusy}
                 selected={pdfVariant}
                 theme={branding.pdfTheme}
+                layout={branding.pdfLayout}
                 onSelect={handleSelectPdfVariant}
                 onDownload={(variant) => void handleDownloadPdf(variant)}
               />

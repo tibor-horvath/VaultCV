@@ -96,4 +96,10 @@ describe('parseBranding', () => {
     expect(parseBranding({ favicon: PNG, pdfTheme: 'neon' })).toEqual({ ok: true, value: { favicon: PNG } })
     expect(parseBranding({ pdfTheme: 42 })).toEqual({ ok: true, value: {} })
   })
+
+  it('keeps a known Modern PDF layout, stores the default as none and drops unknown ones', () => {
+    expect(parseBranding({ pdfLayout: 'timeline', pdfTheme: 'forest' })).toEqual({ ok: true, value: { pdfTheme: 'forest', pdfLayout: 'timeline' } })
+    expect(parseBranding({ pdfLayout: 'sidebar' })).toEqual({ ok: true, value: {} })
+    expect(parseBranding({ favicon: PNG, pdfLayout: 'grid' })).toEqual({ ok: true, value: { favicon: PNG } })
+  })
 })

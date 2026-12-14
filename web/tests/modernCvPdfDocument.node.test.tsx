@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { getMockCv } from '../src/lib/mockCv'
-import { getBrand } from '../src/lib/brand'
 import { enMessages } from '../src/i18n/messages'
 import type { MessageKey } from '../src/i18n/messages'
 import { huMessages } from '../src/i18n/messages/hu'
@@ -86,7 +85,6 @@ describe('ModernCvPdfDocument', { timeout: 30_000 }, () => {
         'https://github.com/your-handle/cv',
         'https://learn.microsoft.com/',
         'https://www.cambridgeenglish.org/exams-and-tests/advanced/',
-        getBrand().repoUrl,
       ]),
     )
   })
@@ -130,7 +128,7 @@ describe('ModernCvPdfDocument', { timeout: 30_000 }, () => {
 
   it('prints the generated-by line on the last page only', async () => {
     const pages = pageTexts(await render('en', longCv()))
-    const withFooter = pages.filter((p) => p.includes(getBrand().repoUrl))
+    const withFooter = pages.filter((p) => p.includes('Generated on'))
     expect(withFooter).toHaveLength(1)
     expect(withFooter[0]).toContain(`${pages.length} / ${pages.length}`)
   })

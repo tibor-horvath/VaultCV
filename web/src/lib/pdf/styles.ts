@@ -162,5 +162,4 @@ export const s = StyleSheet.create({
     fontSize: 7,
     color: color.footer,
   },
-  footerLink: { fontSize: 7, color: color.link, textDecoration: 'none' },
 })

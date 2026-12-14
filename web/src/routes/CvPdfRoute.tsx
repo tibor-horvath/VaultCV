@@ -75,7 +75,7 @@ export default function CvPdfRoute() {
     setBusy(true)
     try {
       const name = cvData.basics.name?.trim().replace(/\s+/g, '-') || 'cv'
-      await downloadCvPdf({ cv: cvData, t, locale, variant, theme: branding.pdfTheme, fileBaseName: name })
+      await downloadCvPdf({ cv: cvData, t, locale, variant, theme: branding.pdfTheme, layout: branding.pdfLayout, fileBaseName: name })
     } finally {
       setBusy(false)
     }
@@ -173,7 +173,7 @@ export default function CvPdfRoute() {
 
       {cvReady && cvData && photo ? (
         <PDFViewer key={variant} style={{ width: '100%', height: '90vh', border: 0 }} showToolbar>
-          <PdfDocument cv={cvData} t={t} locale={locale} photo={photo} theme={branding.pdfTheme} />
+          <PdfDocument cv={cvData} t={t} locale={locale} photo={photo} theme={branding.pdfTheme} layout={branding.pdfLayout} />
         </PDFViewer>
       ) : null}
     </div>
