@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.3](https://github.com/tibor-horvath/VaultCV/compare/v1.18.2...v1.18.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **web:** drop the PDF's "Generated on" date and fix demo share links ([#115](https://github.com/tibor-horvath/VaultCV/issues/115)) ([24800d2](https://github.com/tibor-horvath/VaultCV/commit/24800d2480750172ecef1c6d20b243ffc99f57ac))
+
 ## [1.18.2](https://github.com/tibor-horvath/VaultCV/compare/v1.18.1...v1.18.2) (2026-12-15)
 
 
