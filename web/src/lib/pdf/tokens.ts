@@ -24,7 +24,6 @@ export const margin = {
   bottom: pt(96),
   runningHeadTop: pt(30),
   footerBottom: pt(40),
-  generatedBottom: pt(22),
 } as const
 
 /**

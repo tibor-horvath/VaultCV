@@ -8,9 +8,10 @@ type MockSession = { expiresAtMs: number }
 /**
  * Dev-only: the mock resolves instantly, so loading states (spinner, CV skeleton) flash past
  * before they can be looked at. Set `VITE_MOCK_LATENCY_MS=1500` in `web/.env.local` to hold them
- * on screen. Unset or `0` keeps the mock instant, which is what the tests rely on.
+ * on screen. Unset or `0` keeps the mock instant, which is what the tests rely on. The demo build
+ * ignores it, so a local `.env.local` cannot slow the demo down.
  */
-const mockLatencyMs = Number((import.meta.env.VITE_MOCK_LATENCY_MS as string | undefined) ?? 0)
+const mockLatencyMs = __DEMO_MODE__ ? 0 : Number((import.meta.env.VITE_MOCK_LATENCY_MS as string | undefined) ?? 0)
 
 function simulateLatency(): Promise<void> {
   if (!Number.isFinite(mockLatencyMs) || mockLatencyMs <= 0) return Promise.resolve()

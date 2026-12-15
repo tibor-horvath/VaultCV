@@ -126,11 +126,11 @@ describe('ModernCvPdfDocument', { timeout: 30_000 }, () => {
     }
   })
 
-  it('prints the generated-by line on the last page only', async () => {
+  it('numbers every page and prints no generated-on date', async () => {
     const pages = pageTexts(await render('en', longCv()))
-    const withFooter = pages.filter((p) => p.includes('Generated on'))
-    expect(withFooter).toHaveLength(1)
-    expect(withFooter[0]).toContain(`${pages.length} / ${pages.length}`)
+    expect(pages.length).toBeGreaterThan(1)
+    pages.forEach((page, i) => expect(page).toContain(`${i + 1} / ${pages.length}`))
+    expect(pages.join('\n')).not.toContain('Generated on')
   })
 
   it.each([

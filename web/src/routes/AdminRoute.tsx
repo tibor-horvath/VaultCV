@@ -405,6 +405,7 @@ export function AdminShareRoute() {
             <PlusCircle className="h-4 w-4 shrink-0" /> {t('adminCreateShareLink')}
           </span>
         </div>
+        {__DEMO_MODE__ ? <p className="mt-2 text-xs text-ink-subtle">{t('demoShareLinkHint')}</p> : null}
         <form
           className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2"
           onSubmit={(e) => {
