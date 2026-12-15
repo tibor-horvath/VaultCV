@@ -77,5 +77,5 @@ The browser tab icon and a footer brandmark (an image or an HTML badge) are set 
 
 ## Acknowledgments
 
-Parts of this repository and its documentation were created with AI assistance, including AI-assisted editing and AI-generated documentation using [Cursor](https://cursor.com) and [GitHub Copilot](https://github.com/features/copilot).
+Parts of this repository and its documentation were created with AI assistance, including AI-assisted editing and AI-generated documentation.
 
