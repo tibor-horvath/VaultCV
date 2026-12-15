@@ -2,6 +2,8 @@
 
 The demo is a static build of the web app that runs entirely in the visitor's browser: the [mock CV](mock-data.md) plus a pretend signed-in admin, with no API, no Azure resources and no secrets. Visitors can try the locked landing page, unlock the full CV with an access code, download the PDFs, and use every admin page.
 
+**Live demo:** [vaultcv.tiborhorvath.dev](https://vaultcv.tiborhorvath.dev/), deployed from `main` as described below. Its admin is at [/admin](https://vaultcv.tiborhorvath.dev/admin).
+
 ## What visitors can do
 
 - **Public page:** the sample CV's public part, with a **Demo** banner at the top that gives the access code.
