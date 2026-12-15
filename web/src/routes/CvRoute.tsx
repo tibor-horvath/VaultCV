@@ -89,6 +89,8 @@ function usePublicName(locale: string) {
 function useCvState(accessCode: string, locale: string) {
   const [state, setState] = useState<CvRouteState>({ kind: 'loading' })
   const stateRef = useRef(state)
+  // The language the CV on screen was loaded in, so a language change loads it again.
+  const loadedLocaleRef = useRef<string | null>(null)
 
   useEffect(() => {
     stateRef.current = state
@@ -100,8 +102,10 @@ function useCvState(accessCode: string, locale: string) {
       // If we already unlocked successfully and then the access code was cleared,
       // don't re-run the unlock/fetch cycle. This prevents a loading/ready flash
       // (and potential redirect bounce near session boundaries).
-      if (!accessCode && stateRef.current.kind === 'ready') return
-      setState({ kind: 'loading' })
+      const ready = stateRef.current.kind === 'ready'
+      if (!accessCode && ready && loadedLocaleRef.current === locale) return
+      // A language change keeps the open CV on screen until the new one arrives.
+      if (!ready || accessCode) setState({ kind: 'loading' })
       if (accessCode) {
         const exchangeRes = await exchangeAccessCode(accessCode)
         if (cancelled) return
@@ -139,6 +143,7 @@ function useCvState(accessCode: string, locale: string) {
         return
       }
       clearStoredAccessCode()
+      loadedLocaleRef.current = locale
       setState({ kind: 'ready', cv: res.data, sessionExpiresAt: res.sessionExpiresAt })
     }
 

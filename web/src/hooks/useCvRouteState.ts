@@ -28,6 +28,8 @@ export function mapApiErrorToMessage(code: ApiErrorCode): MessageKey {
 export function useCvRouteState(accessCode: string, locale: string) {
   const [state, setState] = useState<CvRouteState>({ kind: 'loading' })
   const stateRef = useRef(state)
+  // The language the CV on screen was loaded in, so a language change loads it again.
+  const loadedLocaleRef = useRef<string | null>(null)
 
   useEffect(() => {
     stateRef.current = state
@@ -36,8 +38,10 @@ export function useCvRouteState(accessCode: string, locale: string) {
   useEffect(() => {
     let cancelled = false
     async function run() {
-      if (!accessCode && stateRef.current.kind === 'ready') return
-      setState({ kind: 'loading' })
+      const ready = stateRef.current.kind === 'ready'
+      if (!accessCode && ready && loadedLocaleRef.current === locale) return
+      // A language change keeps the open CV on screen until the new one arrives.
+      if (!ready || accessCode) setState({ kind: 'loading' })
       if (accessCode) {
         const exchangeRes = await exchangeAccessCode(accessCode)
         if (cancelled) return
@@ -70,6 +74,7 @@ export function useCvRouteState(accessCode: string, locale: string) {
         return
       }
       clearStoredAccessCode()
+      loadedLocaleRef.current = locale
       setState({ kind: 'ready', cv: res.data, sessionExpiresAt: res.sessionExpiresAt })
     }
 

@@ -30,3 +30,4 @@ web/.env.local
 tools/*.png
 tools/*.svg
 
+.claude/launch.json
