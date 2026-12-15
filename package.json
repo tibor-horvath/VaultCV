@@ -1,7 +1,7 @@
 {
   "name": "cv-root",
   "private": true,
-  "version": "1.18.2",
+  "version": "1.18.3",
   "engines": {
     "node": ">=20.19"
   },
