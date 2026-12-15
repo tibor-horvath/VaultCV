@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.2](https://github.com/tibor-horvath/VaultCV/compare/v1.18.1...v1.18.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **web:** reload the CV when the language changes after unlocking ([#113](https://github.com/tibor-horvath/VaultCV/issues/113)) ([d1d2367](https://github.com/tibor-horvath/VaultCV/commit/d1d2367166d83afb8ba87cfc3456f2858e2d2eaa))
+
 ## [1.18.1](https://github.com/tibor-horvath/VaultCV/compare/v1.18.0...v1.18.1) (2026-12-14)
 
 
