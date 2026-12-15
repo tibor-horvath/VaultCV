@@ -15,7 +15,7 @@ Rules both layouts share:
 
 - **Expired credentials are hidden.** A credential whose `dateExpires` has passed at generation time is left out (`web/src/lib/pdf/credentials.ts`). Partial dates run to the end of their period: `2026-03` is valid through March 2026.
 - **Work history first.** When the profile has no `sectionOrder`, the PDF uses an employer-first default (`PRINT_SECTION_ORDER` in `web/src/lib/sectionOrder.ts`). An explicit `sectionOrder` is respected as-is. In the modern sidebar layout credentials, skills and languages always sit in the sidebar; in the single-column layouts skills and languages sit under the header and credentials keep their place in the order. The other sections keep their order everywhere.
-- Every page carries the name and a page number, and continuation pages repeat who the CV belongs to (print: a running head; modern sidebar layout: name, role and email at the foot of the sidebar). The last page ends with "Generated on <date>", the date only, in the CV's language (`buildPdfGeneratedOn` in `web/src/lib/pdfFooter.ts`). No tool name or repository link: on a CV that line would read as part of the candidate's text, to people and to applicant tracking systems.
+- Every page carries the name and a page number, and continuation pages repeat who the CV belongs to (print: a running head; modern sidebar layout: name, role and email at the foot of the sidebar). No generated-on date, tool name or repository link: a date makes a CV look stale once it has been sitting in an inbox or an applicant tracking system, and a tool credit would read as part of the candidate's text. The tool's name lives only in the PDF metadata (creator, producer).
 
 ### Print layout
 

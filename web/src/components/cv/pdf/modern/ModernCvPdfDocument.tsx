@@ -2,7 +2,6 @@ import { Fragment } from 'react'
 import { Document, Page, Text, View } from '@react-pdf/renderer'
 import type { CvData } from '../../../../types/cv'
 import { getBrand } from '../../../../lib/brand'
-import { buildPdfGeneratedOn } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
@@ -64,7 +63,6 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme, 
   const single = layout !== 'sidebar'
   const brand = getBrand()
   const now = generatedAt ?? new Date()
-  const generatedOn = buildPdfGeneratedOn(now, locale, t('pdfGeneratedOn'))
   const orderedSections = normalizePrintSectionOrder(cv.sectionOrder)
   const credentials = printableCredentials(cv.credentials, now)
 
@@ -114,13 +112,6 @@ export function ModernCvPdfDocument({ cv, t, locale, photo, generatedAt, theme, 
             <Text style={m.footerText}>{`${cv.basics.name} · CV`}</Text>
             <Text style={m.footerText} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
           </View>
-          <Text
-            fixed
-            style={m.footerGenerated}
-            render={({ pageNumber, totalPages }) =>
-              pageNumber !== totalPages ? null : generatedOn
-            }
-          />
         </Page>
       </ModernStylesContext.Provider>
       </ModernLayoutContext.Provider>

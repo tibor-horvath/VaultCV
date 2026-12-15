@@ -2,7 +2,6 @@ import { Fragment } from 'react'
 import { Document, Page, Text, View } from '@react-pdf/renderer'
 import type { CvData } from '../../../../types/cv'
 import { getBrand } from '../../../../lib/brand'
-import { buildPdfGeneratedOn } from '../../../../lib/pdfFooter'
 import { normalizePrintSectionOrder, type SectionKey } from '../../../../lib/sectionOrder'
 import { printableCredentials } from '../../../../lib/pdf/credentials'
 import { visibleOpenSourceRepos, withoutRepoDuplicates } from '../../../../lib/openSource'
@@ -62,9 +61,8 @@ function renderSection(key: SectionKey, cv: CvData, t: PdfT, now: Date, locale: 
 
 export function CvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocumentProps) {
   const brand = getBrand()
-  // One timestamp for both the footer and the credential expiry cut-off.
+  // One timestamp for the credential expiry cut-off.
   const now = generatedAt ?? new Date()
-  const generatedOn = buildPdfGeneratedOn(now, locale, t('pdfGeneratedOn'))
   const orderedSections = normalizePrintSectionOrder(cv.sectionOrder)
 
   return (
@@ -86,21 +84,13 @@ export function CvPdfDocument({ cv, t, locale, photo, generatedAt }: CvPdfDocume
           ))}
         </View>
 
-        {/* `fixed` repeats these on every page: the page number everywhere, the generated-by
-            line only on the last page. */}
+        {/* `fixed` repeats the name and page number on every page. */}
         <View fixed style={s.footer}>
           <View style={s.footerRow}>
             <Text style={s.footerText}>{`${cv.basics.name} — CV`}</Text>
             <Text style={s.footerText} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
           </View>
         </View>
-        <Text
-          fixed
-          style={s.footerGenerated}
-          render={({ pageNumber, totalPages }) =>
-            pageNumber !== totalPages ? null : generatedOn
-          }
-        />
       </Page>
     </Document>
   )

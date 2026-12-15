@@ -88,6 +88,9 @@ export function AccessCard({ reason, onSubmit, className }: AccessCardProps) {
         {t(style.title)}
       </h2>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{t(style.body)}</p>
+      {__DEMO_MODE__ && reason === 'invalid' ? (
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t('demoInvalidLinkHint')}</p>
+      ) : null}
 
       {/* A real form, so pasting a code and pressing Enter opens the CV. */}
       <form className="mt-5 flex flex-col gap-2" onSubmit={handleSubmit}>

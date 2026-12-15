@@ -30,7 +30,10 @@ export function LandingRoute() {
   const { openCv, lockReason } = useAppView()
   const [params, setSearchParams] = useSearchParams()
   const urlShare = params.get('s') ?? ''
-  const initialUrlAccess = urlShare.trim()
+  // Back from the CV view with a reason means the URL's share id was already tried. Its removal
+  // from the URL may still be pending (the demo refuses a code instantly), and reading it again
+  // would bounce between the two views until the browser throttles navigation.
+  const initialUrlAccess = lockReason ? '' : urlShare.trim()
   const [shareLinkAccessLoading, setShareLinkAccessLoading] = useState(() => Boolean(initialUrlAccess))
   const urlTokenValidating = shareLinkAccessLoading
   const setUrlTokenValidating = setShareLinkAccessLoading

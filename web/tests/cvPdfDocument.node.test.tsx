@@ -127,19 +127,11 @@ describe('CvPdfDocument', () => {
   })
 })
 
-describe('generated-at footer', () => {
-  it('prints on exactly one page', async () => {
-    const pages = pageTexts(await render('en'))
-    const withFooter = pages.filter((p) => p.includes('Generated on'))
-    // `render` gates on `pageNumber === totalPages`; more than one means the gate broke.
-    expect(withFooter).toHaveLength(1)
-    expect(withFooter[0]).toContain('Generated on Oct 2, 2026')
-  })
-
-  it('names only the date, not the tool that made the PDF', async () => {
+describe('footer', () => {
+  it('carries no generated-on date and no tool credit', async () => {
     const text = pageTexts(await render('en')).join('\n')
+    expect(text).not.toContain('Generated on')
     expect(text).not.toContain(getBrand().repoUrl)
-    expect(text).not.toMatch(/Generated on [^\n]* by /)
   })
 
   /**
@@ -150,9 +142,10 @@ describe('generated-at footer', () => {
    * either way) and the footer no longer has a link rectangle to measure, so the cause is asserted.
    */
   it('has no lineHeight to compound', () => {
-    expect(s.footerGenerated).not.toHaveProperty('lineHeight')
+    // The page number is still a `render`-prop node, so its style must stay free of it too.
+    expect(s.footerText).not.toHaveProperty('lineHeight')
     for (const layout of PDF_MODERN_LAYOUTS) {
-      expect(modernStylesFor('indigo', layout).footerGenerated).not.toHaveProperty('lineHeight')
+      expect(modernStylesFor('indigo', layout).footerText).not.toHaveProperty('lineHeight')
     }
   })
 })

@@ -326,15 +326,6 @@ function createModernStyles(c: ModernPalette, layout: PdfModernLayout) {
       justifyContent: 'space-between',
     },
     footerText: { fontSize: pt(10.5), color: c.muted },
-    /** Last page only, in its own band below the footer row so the row never moves. */
-    footerGenerated: {
-      position: 'absolute',
-      bottom: pt(14),
-      left: footerLeft,
-      right: footerRight,
-      fontSize: 7,
-      color: c.muted,
-    },
   })
 }
 

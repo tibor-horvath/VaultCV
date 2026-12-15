@@ -153,13 +153,4 @@ export const s = StyleSheet.create({
   },
   footerRow: { flexDirection: 'row', justifyContent: 'space-between' },
   footerText: { fontSize: pt(12), color: color.footer },
-  /** Its own fixed band below the footer row, so the row sits at the same height on every page. */
-  footerGenerated: {
-    position: 'absolute',
-    bottom: margin.generatedBottom,
-    left: margin.side,
-    right: margin.side,
-    fontSize: 7,
-    color: color.footer,
-  },
 })
