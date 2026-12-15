@@ -7,6 +7,8 @@
 
 A modern React CV SPA where **personal CV data is never bundled into the public site**.
 
+**[Live demo →](https://vaultcv.tiborhorvath.dev/)** Sample data, no sign-up. Unlock the full CV with the access code `demo`, or open the admin from the banner.
+
 **New to this?** VaultCV is a personal CV website you self-host on Azure. Your full CV content stays private on the server. Visitors can see a configurable public subset on the landing page, and use an access code link (or QR code) to unlock the full CV.
 
 - The static site (`web/`) is a "locked by default" shell.
@@ -75,5 +77,5 @@ The browser tab icon and a footer brandmark (an image or an HTML badge) are set 
 
 ## Acknowledgments
 
-Parts of this repository and its documentation were created with AI assistance, including AI-assisted editing and AI-generated documentation using [Cursor](https://cursor.com) and [GitHub Copilot](https://github.com/features/copilot).
+Parts of this repository and its documentation were created with AI assistance, including AI-assisted editing and AI-generated documentation.
 
